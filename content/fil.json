@@ -2,6 +2,20 @@
   "_mode_emploi": "Le fil : ce que je lis et ce que je produis. Une entrée par élément. type : lecture (article, rapport, ouvrage) ou production (vidéo, podcast, communication, publication, carrousel). date au format AAAA-MM-JJ. Le commentaire est le cœur de l'entrée : il dit pourquoi cette lecture compte, pas ce qu'elle contient. Les entrées sont affichées de la plus récente à la plus ancienne ; les dix dernières sur la page d'accueil, toutes sur /fil/.",
   "entrees": [
     {
+      "date": "2026-11-30",
+      "type": "production",
+      "titre": "L'intelligence artificielle générative en formation infirmière : enjeux pour la pluralité des savoirs",
+      "source": "Mauve, Y., Sasseville, M., & Gagnon, M.-P. (2026). Quality Advancement in Nursing Education – Avancées en formation infirmière, 12(4), article 8",
+      "url": "https://doi.org/10.17483/gb0pqm81",
+      "commentaire": "Mon premier article publié. Il soutient que l'enjeu de l'IA générative en formation infirmière n'est pas d'abord la fiabilité des réponses mais le déplacement de l'autorité cognitive : quand un système entraîné sur des corpus où dominent la littérature anglophone et le modèle biomédical devient la première source consultée, ce ne sont pas des erreurs isolées qui circulent, c'est une hiérarchie de savoirs qui se reconduit sans être nommée. D'où la question que je garde pour la thèse : la pluralité des savoirs infirmiers — savoirs expérientiels, savoirs situés, savoirs des Suds — survit-elle à sa médiation par des modèles qui ne l'ont pas apprise ? Paru dans un numéro spécial consacré à la relation entre intelligence artificielle et savoirs en formation infirmière. En libre accès, CC BY-NC-ND 4.0.",
+      "tags": [
+        "intelligence artificielle",
+        "formation infirmière",
+        "épistémologie",
+        "publication"
+      ]
+    },
+    {
       "date": "2026-09-10",
       "type": "lecture",
       "titre": "African philosophy and nursing : a potential twain that shall meet ?",

@@ -3,14 +3,14 @@
   "publications": [
     {
       "type": "article",
-      "statut": "accepte",
-      "auteurs": "Mauve, Y., Gagnon, M.-P., & Sasseville, M.",
+      "statut": "publie",
+      "auteurs": "Mauve, Y., Sasseville, M., & Gagnon, M.-P.",
       "annee": 2026,
-      "titre": "Autorité cognitive automatisée et pluralité des savoirs infirmiers : enjeux épistémologiques de l'intelligence artificielle générative dans la formation des infirmiers",
-      "support": "Revue à préciser",
-      "doi": "",
-      "url": "",
-      "acces_libre": false
+      "titre": "L'intelligence artificielle générative en formation infirmière : enjeux pour la pluralité des savoirs",
+      "support": "Quality Advancement in Nursing Education – Avancées en formation infirmière, 12(4), article 8",
+      "doi": "10.17483/gb0pqm81",
+      "url": "https://qane-afi.casn.ca/index.php/casn/article/view/357",
+      "acces_libre": true
     },
     {
       "type": "article",
