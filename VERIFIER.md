@@ -1,5 +1,14 @@
 # Carte du réseau — points à vérifier
 
+## Décisions arrêtées (18 décembre 2026)
+
+- Éthique et caring : **deux lignes distinctes**, pas de fusion.
+- Besoins et adaptation : dessinées côte à côte dans la chronologie.
+- Devenir-personne : **branche de la ligne Relation** (même couleur, isolée avec
+  elle), et non plus ligne autonome. La carte compte donc 13 lignes.
+- Vidéos : **YouTube**, intégré par façade — rien n'est chargé avant le clic, la
+  lecture passe par youtube-nocookie.com.
+
 Tout ce que la carte affirme sans que le registre l'ait déjà affirmé, et tout ce
 que le registre affirmait discrètement et que la carte rend désormais très visible.
 À relire avant la mise en ligne.
@@ -95,4 +104,4 @@ Aucun extrait n'a été saisi.
 - **Plan sur petit écran** : lisible par défilement, pas de zoom. Un zoom par pincement serait l'étape suivante.
 - **Ancres par théorie dans le registre** : le lien « Voir le registre complet »
   mène à `/theories/`, pas à l'entrée elle-même.
-- **Vidéos** : aucun hébergeur choisi.
+- **Vidéos** : YouTube retenu ; aucune vidéo encore renseignée.

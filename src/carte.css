@@ -229,3 +229,38 @@
 .lg-mini{display:inline-block;width:10px;height:10px;border-radius:2px;margin-left:6px;vertical-align:middle}
 [data-vue][hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){ .hub .anneau{transition:none} }
+
+/* ---------- survol ---------- */
+.voie-cible{fill:none;stroke:transparent;stroke-width:16;pointer-events:stroke;cursor:pointer}
+.flux{fill:none;stroke:var(--fond-2);stroke-width:2;stroke-dasharray:2 12;stroke-linecap:round;opacity:0;pointer-events:none}
+.voie,.station,.hub,.rond,.nom,.hub-nom,.corresp,.noeud,.noeud-plan,.etiq-branche{transition:opacity .18s ease}
+.survol-actif .voie:not(.allume),
+.survol-actif .station:not(.allume),
+.survol-actif .hub:not(.allume),
+.survol-actif .rond:not(.allume),
+.survol-actif .corresp:not(.allume),
+.survol-actif .noeud:not(.allume),
+.survol-actif .noeud-plan:not(.allume){opacity:.18}
+.survol-actif .nom:not(.allume),.survol-actif .hub-nom:not(.allume){opacity:.25}
+.survol-actif .voie.allume{stroke-width:7}
+#reseau.survol-actif .voie.allume{stroke-width:7.5}
+.survol-actif .flux.allume{opacity:.9;animation:flux-voie 1.1s linear infinite}
+@keyframes flux-voie{to{stroke-dashoffset:-28}}
+.station .pt,.hub .hub-pastille{transform-box:fill-box;transform-origin:center;transition:transform .16s ease}
+.station.survole .pt{transform:scale(1.6)}
+.hub.survole .hub-pastille{transform:scale(1.14)}
+.carte-bulle{
+  position:fixed;z-index:50;pointer-events:none;max-width:280px;
+  background:var(--fond-2);color:var(--texte);border:1px solid var(--trait);border-radius:4px;
+  box-shadow:0 6px 22px rgba(20,16,24,.16);padding:9px 12px;font-size:13.5px;line-height:1.35;
+}
+.carte-bulle[hidden]{display:none}
+.carte-bulle .titre{display:block;color:var(--texte-2);margin-top:2px}
+.carte-bulle .meta-b{display:block;margin-top:5px;font-family:var(--mono);font-size:11px;color:var(--legende)}
+.carte-bulle .meta-b i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.nom-ligne.branche-de{font-weight:500;font-size:11.5px}
+@media (prefers-reduced-motion:reduce){
+  .flux{display:none}
+  .voie,.station,.hub,.rond,.nom,.hub-nom,.corresp,.noeud,.noeud-plan,.etiq-branche,.station .pt,.hub .hub-pastille{transition:none}
+  .station.survole .pt,.hub.survole .hub-pastille{transform:none}
+}

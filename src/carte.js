@@ -23,6 +23,9 @@
   var PHEN = {}; TAX.phenomenes.forEach(function (p) { PHEN[p.code] = p; });
   var LIGNES = CARTE.lignes.slice().sort(function (a, b) { return a.ordre - b.ordre; });
   var LIGNE = {}; LIGNES.forEach(function (l) { LIGNE[l.code] = l; });
+  // une ligne peut être déclarée branche d'une autre (brancheDe) : même couleur, isolée avec elle
+  function mere(code) { var l = LIGNE[code]; return l && l.brancheDe ? l.brancheDe : code; }
+  function libelleLigne(code) { var l = LIGNE[code]; if (!l) return code; return l.brancheDe ? LIGNE[l.brancheDe].court + ' · ' + l.court : l.court; }
   var EXTRA = CARTE.stations || {};
 
   // branche d'appartenance de chaque station
@@ -125,7 +128,7 @@
     if (th === 'clair') return false;
     return !!(nuit && nuit.matches);
   }
-  function couleurLigne(code) { var l = LIGNE[code]; return sombre() ? l.couleurNuit : l.couleur; }
+  function couleurLigne(code) { var l = LIGNE[mere(code)]; return sombre() ? l.couleurNuit : l.couleur; }
   function couleurNiveau(code) {
     return getComputedStyle(document.documentElement).getPropertyValue('--lv-' + code).trim() || '#777';
   }
@@ -216,13 +219,19 @@
     var aPM = THEORIES.some(function (t) { return t.phenomene === l.code && (t.niveau_code === 'P' || t.niveau_code === 'M'); });
     if (!aPM) voie('M' + X0 + ' ' + r.haut + ' H' + (xmin - 10), l.code, 'sansorigine');
 
+    // ligne-branche : elle se détache de sa ligne mère juste avant sa première station
+    if (l.brancheDe && RANGEES[l.brancheDe]) {
+      var ym = RANGEES[l.brancheDe].haut, yb = r.haut, xb = xmin - 16, rb = 8;
+      voie('M' + xb + ' ' + ym + ' V' + (yb - rb) + ' Q' + xb + ' ' + yb + ' ' + (xb + rb) + ' ' + yb + ' H' + xmin, l.code, 'branche');
+      el('circle', { cx: xb, cy: ym, r: 3.2, fill: 'var(--fond-2)', stroke: couleurLigne(l.code), 'stroke-width': 2, class: 'noeud', 'data-ligne': l.code }, gVoies);
+    }
     // nom de ligne : bouton dans la colonne collante, à la hauteur de la ligne
     var bn = document.createElement('button');
-    bn.type = 'button'; bn.className = 'nom-ligne'; bn.textContent = l.court;
+    bn.type = 'button'; bn.className = 'nom-ligne' + (l.brancheDe ? ' branche-de' : ''); bn.textContent = (l.brancheDe ? '↳ ' : '') + l.court;
     bn.style.top = (r.haut - 11) + 'px';
     bn.setAttribute('data-ligne', l.code);
-    bn.setAttribute('aria-label', 'Isoler la ligne ' + l.label);
-    bn.addEventListener('click', function () { isoler(l.code); });
+    bn.setAttribute('aria-label', 'Isoler la ligne ' + LIGNE[mere(l.code)].label);
+    bn.addEventListener('click', function () { isoler(mere(l.code)); });
     colonne.appendChild(bn);
   });
 
@@ -255,7 +264,7 @@
   function libelleAria(t) {
     var l = LIGNE[t.phenomene];
     return nomCourt(t) + ', ' + (t.annee || 'date inconnue') + ' — ' + t.nom + '. ' +
-      (NIV[t.niveau_code] ? NIV[t.niveau_code].court : '') + ', ligne ' + (l ? l.court : t.phenomene) + '.';
+      (NIV[t.niveau_code] ? NIV[t.niveau_code].court : '') + ', ligne ' + libelleLigne(t.phenomene) + '.';
   }
 
   var ordreTab = THEORIES.slice().sort(function (a, b) {
@@ -300,28 +309,28 @@
     colonne.querySelectorAll('.nom-ligne').forEach(function (e) {
       var c = e.getAttribute('data-ligne');
       e.style.color = couleurLigne(c);
-      e.setAttribute('aria-pressed', String(isole === c));
-      e.classList.toggle('estompe', !!isole && isole !== c);
+      e.setAttribute('aria-pressed', String(isole === mere(c)));
+      e.classList.toggle('estompe', !!isole && isole !== mere(c));
     });
     Object.keys(stationsEl).forEach(function (id) {
       var s = stationsEl[id];
       s.pt.setAttribute('fill', mode === 'fawcett' ? couleurNiveau(s.t.niveau_code) : couleurLigne(s.t.phenomene));
-      var visibleLigne = !isole || s.t.phenomene === isole;
+      var visibleLigne = !isole || mere(s.t.phenomene) === isole;
       s.g.classList.toggle('cache', !visibleLigne);
       var pm = s.t.niveau_code === 'P' || s.t.niveau_code === 'M';
-      var montrer = visibleLigne && (noms === 'tous' || pm || (isole && s.t.phenomene === isole));
+      var montrer = visibleLigne && (noms === 'tous' || pm || (isole && mere(s.t.phenomene) === isole));
       s.nom.style.display = montrer ? '' : 'none';
     });
     gStations.querySelectorAll('.fantome').forEach(function (f) {
-      f.classList.toggle('cache', !!isole && f.getAttribute('data-ligne') !== isole && byId[f.getAttribute('data-id')].phenomene !== isole);
+      f.classList.toggle('cache', !!isole && mere(f.getAttribute('data-ligne')) !== isole && mere(byId[f.getAttribute('data-id')].phenomene) !== isole);
     });
     gCorr.querySelectorAll('.corresp').forEach(function (c) {
-      c.style.display = (!isole || c.getAttribute('data-ligne').split(' ').indexOf(isole) >= 0) ? '' : 'none';
+      c.style.display = (!isole || c.getAttribute('data-ligne').split(' ').map(mere).indexOf(isole) >= 0) ? '' : 'none';
     });
     LIGNES.forEach(function (l) {
-      (voiesParLigne[l.code] || []).forEach(function (v) { v.classList.toggle('estompe', !!isole && isole !== l.code); });
+      (voiesParLigne[l.code] || []).forEach(function (v) { v.classList.toggle('estompe', !!isole && isole !== mere(l.code)); });
     });
-    gVoies.querySelectorAll('.noeud').forEach(function (n) { n.classList.toggle('estompe', !!isole && n.getAttribute('data-ligne') !== isole); });
+    gVoies.querySelectorAll('.noeud').forEach(function (n) { n.classList.toggle('estompe', !!isole && mere(n.getAttribute('data-ligne')) !== isole); });
     page.classList.toggle('filtre', !!isole);
     eclaircir();
     peindrePlan();
@@ -478,7 +487,7 @@
         if (n && L / (n + 1) < 13) console.warn('carte : tronçon serré sur la ligne ' + l.code + ' (' + n + ' stations sur ' + Math.round(L) + ' px)');
         lst.forEach(function (t, j) {
           // les extrémités libres portent la pastille de ligne : on y réserve sa place
-          var a0 = s.type === 'amorce' ? Math.min(46, L * .3) : 0, a1 = s.type === 'prolongement' ? Math.min(46, L * .3) : 0;
+          var a0 = s.type === 'amorce' && !l.brancheDe ? Math.min(46, L * .3) : 0, a1 = s.type === 'prolongement' ? Math.min(46, L * .3) : 0;
           var sAbs = a0 + (L - a0 - a1) * (j + 1) / (n + 1);
           var q = pointA(s.pts, sAbs);
           poserStation(t, q[0], q[1], q[2], q[3]);
@@ -488,7 +497,8 @@
       // pastilles de ligne aux extrémités libres
       var debut = typeof PL.lignes[l.code].trace[0] !== 'string';
       var fin = typeof PL.lignes[l.code].trace[PL.lignes[l.code].trace.length - 1] !== 'string';
-      if (debut) rond(l, poly[0]);
+      if (debut && l.brancheDe) el('circle', { cx: poly[0][0], cy: poly[0][1], r: 4, fill: 'var(--fond-2)', 'stroke-width': 2.4, class: 'noeud-plan', 'data-ligne': l.code }, gR);
+      else if (debut) rond(l, poly[0]);
       if (fin) rond(l, poly[poly.length - 1]);
     });
 
@@ -506,7 +516,7 @@
       el('circle', { class: 'halo', cx: x, cy: y, r: 8 }, g);
       var pt = forme(g, t, x, y);
       el('circle', { class: 'anneau', cx: x, cy: y, r: 10.5 }, g);
-      var nm = el('text', { class: 'nom', x: x, y: y }, gL);
+      var nm = el('text', { class: 'nom', x: x, y: y, 'data-ligne': t.phenomene }, gL);
       nm.textContent = nomCourt(t);
       stationsPlan[id] = { g: g, pt: pt, nom: nm, t: t, x: x, y: y, tx: tx == null ? 1 : tx, ty: ty == null ? 0 : ty };
       g.addEventListener('click', function () { ouvrir(id, true); });
@@ -518,11 +528,11 @@
       var n = h.lignes.length;
       var w = 20 + (n - 1) * 7, hh = 18;
       var g = el('g', { class: 'hub', tabindex: '0', role: 'button', 'aria-pressed': 'false', 'data-hub': h.cle,
-        'aria-label': 'Correspondance ' + h.label + ' : lignes ' + h.lignes.map(function (c) { return LIGNE[c] ? LIGNE[c].court : c; }).join(', ') + '. ' + h.ids.length + ' théorie' + (h.ids.length > 1 ? 's' : '') + '.' }, gH);
+        'aria-label': 'Correspondance ' + h.label + ' : lignes ' + h.lignes.map(libelleLigne).join(', ') + '. ' + h.ids.length + ' théorie' + (h.ids.length > 1 ? 's' : '') + '.' }, gH);
       el('rect', { class: 'hub-halo', x: h.x - w / 2 - 3, y: h.y - hh / 2 - 3, width: w + 6, height: hh + 6, rx: (hh + 6) / 2 }, g);
       var pill = el('rect', { class: 'hub-pastille', x: h.x - w / 2, y: h.y - hh / 2, width: w, height: hh, rx: hh / 2 }, g);
       el('rect', { class: 'anneau', x: h.x - w / 2 - 5, y: h.y - hh / 2 - 5, width: w + 10, height: hh + 10, rx: (hh + 10) / 2 }, g);
-      var lab = el('text', { class: 'hub-nom', x: h.x, y: h.y }, gL);
+      var lab = el('text', { class: 'hub-nom', x: h.x, y: h.y, 'data-hub': h.cle }, gL);
       lab.textContent = h.label;
       hubsPlan[h.cle] = { g: g, pill: pill, nom: lab, h: h, w: w };
       g.addEventListener('click', function () { ouvrirHub(h.cle, true); });
@@ -581,7 +591,7 @@
     });
     ordre.forEach(function (s) {
       var pm = s.t.niveau_code === 'P' || s.t.niveau_code === 'M';
-      var visible = !s.g.classList.contains('cache') && (noms === 'tous' || pm || (isole && s.t.phenomene === isole));
+      var visible = !s.g.classList.contains('cache') && (noms === 'tous' || pm || (isole && mere(s.t.phenomene) === isole));
       s.nom.style.display = visible ? '' : 'none';
       if (!visible) return;
       if (!essayer(s.nom, s.x, s.y, 10, false, false, s.tx, s.ty)) s.nom.style.display = 'none';
@@ -594,7 +604,7 @@
     Object.keys(voiesPlan).forEach(function (code) {
       voiesPlan[code].forEach(function (v) {
         v.setAttribute('stroke', mode === 'fawcett' ? neutre : couleurLigne(code));
-        v.classList.toggle('estompe', !!isole && isole !== code);
+        v.classList.toggle('estompe', !!isole && isole !== mere(code));
       });
     });
     rondsPlan.forEach(function (r) {
@@ -602,9 +612,13 @@
       var b; try { b = r.t.getBBox(); } catch (e) { b = { width: 40 }; }
       var w = b.width + 14;
       r.r.setAttribute('x', r.p[0] - w / 2); r.r.setAttribute('width', w);
-      r.g.classList.toggle('estompe', !!isole && isole !== r.l.code);
+      r.g.classList.toggle('estompe', !!isole && isole !== mere(r.l.code));
     });
     var fond = getComputedStyle(page).getPropertyValue('--fond-2').trim();
+    svgP.querySelectorAll('.noeud-plan').forEach(function (n) {
+      n.setAttribute('stroke', couleurLigne(n.getAttribute('data-ligne')));
+      n.classList.toggle('estompe', !!isole && isole !== mere(n.getAttribute('data-ligne')));
+    });
     Object.keys(stationsPlan).forEach(function (id) {
       var s = stationsPlan[id];
       // convention des plans de métro : station blanche cerclée de la couleur de la ligne
@@ -612,11 +626,11 @@
       s.pt.style.fill = fw ? couleurNiveau(s.t.niveau_code) : fond;
       s.pt.style.stroke = fw ? fond : couleurLigne(s.t.phenomene);
       s.pt.style.strokeWidth = fw ? '2' : '2.6';
-      s.g.classList.toggle('cache', !!isole && s.t.phenomene !== isole);
+      s.g.classList.toggle('cache', !!isole && mere(s.t.phenomene) !== isole);
     });
     Object.keys(hubsPlan).forEach(function (c) {
       var h = hubsPlan[c];
-      h.g.classList.toggle('cache', !!isole && h.h.lignes.indexOf(isole) < 0);
+      h.g.classList.toggle('cache', !!isole && h.h.lignes.map(mere).indexOf(isole) < 0);
     });
     placerLibellesPlan();
   }
@@ -628,7 +642,7 @@
     courantHub = cle;
     var html = '<button type="button" class="carte-btn ferme" aria-label="Fermer la fiche">Fermer</button>';
     html += '<div class="meta"><span class="tag">Correspondance</span>' + h.lignes.map(function (c) {
-      return '<span class="tag" style="border-left:4px solid ' + couleurLigne(c) + '">Ligne ' + esc(LIGNE[c] ? LIGNE[c].court : c) + '</span>';
+      return '<span class="tag" style="border-left:4px solid ' + couleurLigne(c) + '">Ligne ' + esc(libelleLigne(c)) + '</span>';
     }).join('') + '</div>';
     html += '<h2 id="fiche-titre">' + esc(h.label) + '</h2>';
     if (h.note) html += '<p>' + esc(h.note) + '</p>';
@@ -654,6 +668,113 @@
     Object.keys(hubsPlan).forEach(function (c) { hubsPlan[c].g.setAttribute('aria-pressed', String(!!id && HUB_DE[id] === c)); });
     courantHub = null;
   }
+
+
+  /* =================================================================
+     SURVOL — survoler une station, une correspondance ou une voie éclaire
+     les lignes concernées, estompe le reste, fait circuler un flux le long
+     des voies éclairées et affiche une bulle. Le focus clavier produit le
+     même effet. Avec prefers-reduced-motion : éclairage sans mouvement.
+     ================================================================= */
+  var bulle = document.createElement('div');
+  bulle.className = 'carte-bulle';
+  bulle.setAttribute('aria-hidden', 'true');
+  bulle.hidden = true;
+  page.appendChild(bulle);
+
+  function lignesDe(e) {
+    var hub = e.getAttribute('data-hub');
+    if (hub && HUB[hub]) return HUB[hub].lignes.map(mere);
+    var l = e.getAttribute('data-ligne');
+    return l ? l.split(' ').map(mere) : [];
+  }
+  function eclairer(svgEl, lignes, cible) {
+    svgEl.classList.add('survol-actif');
+    svgEl.querySelectorAll('[data-ligne],[data-hub]').forEach(function (e) {
+      var ls = lignesDe(e);
+      e.classList.toggle('allume', ls.some(function (c) { return lignes.indexOf(c) >= 0; }));
+    });
+    svgEl.querySelectorAll('.survole').forEach(function (e) { e.classList.remove('survole'); });
+    if (cible) cible.classList.add('survole');
+  }
+  function eteindre(svgEl) {
+    svgEl.classList.remove('survol-actif');
+    svgEl.querySelectorAll('.allume,.survole').forEach(function (e) { e.classList.remove('allume'); e.classList.remove('survole'); });
+    bulle.hidden = true;
+  }
+  function montrerBulle(html, x, y) {
+    bulle.innerHTML = html;
+    bulle.hidden = false;
+    var w = bulle.offsetWidth, h = bulle.offsetHeight;
+    var bx = Math.min(x + 16, window.innerWidth - w - 8), by = y + 18;
+    if (by + h > window.innerHeight - 8) by = y - h - 12;
+    bulle.style.left = Math.max(8, bx) + 'px';
+    bulle.style.top = Math.max(8, by) + 'px';
+  }
+  function texteStation(t) {
+    return '<b>' + esc(nomCourt(t)) + '</b> · ' + esc(t.annee || '—') + '<span class="titre">' + esc(t.nom) + '</span>' +
+      '<span class="meta-b"><i style="background:' + couleurLigne(t.phenomene) + '"></i>' + esc(libelleLigne(t.phenomene)) +
+      ' · ' + esc(NIV[t.niveau_code] ? NIV[t.niveau_code].court : '') + '</span>';
+  }
+  function texteHub(h) {
+    return '<b>' + esc(h.label) + '</b> · correspondance<span class="titre">' + h.ids.length + ' théorie' + (h.ids.length > 1 ? 's' : '') + ' réunie' + (h.ids.length > 1 ? 's' : '') + '</span>' +
+      '<span class="meta-b">' + h.lignes.map(function (c) { return '<i style="background:' + couleurLigne(c) + '"></i>' + esc(libelleLigne(c)); }).join('&ensp;') + '</span>';
+  }
+  function texteLigne(code) {
+    var m = mere(code), l = LIGNE[m];
+    var n = THEORIES.filter(function (t) { return mere(t.phenomene) === m; }).length;
+    return '<b>' + esc(l.label) + '</b><span class="titre">' + n + ' stations · cliquez pour isoler la ligne</span>';
+  }
+
+  function installerSurvol(svgEl) {
+    if (!svgEl) return;
+    // voies : une zone de survol large, invisible, et un calque de flux par tronçon
+    svgEl.querySelectorAll('.voie').forEach(function (v) {
+      var code = v.getAttribute('data-ligne');
+      var cible = v.cloneNode(false);
+      cible.setAttribute('class', 'voie-cible'); cible.removeAttribute('stroke');
+      v.parentNode.insertBefore(cible, v.nextSibling);
+      var flux = v.cloneNode(false);
+      flux.setAttribute('class', 'flux'); flux.removeAttribute('stroke');
+      v.parentNode.insertBefore(flux, cible);
+      cible.addEventListener('pointerenter', function (e) {
+        eclairer(svgEl, [mere(code)], null);
+        if (e.pointerType === 'mouse') montrerBulle(texteLigne(code), e.clientX, e.clientY);
+      });
+      cible.addEventListener('pointermove', function (e) { if (!bulle.hidden) montrerBulle(bulle.innerHTML, e.clientX, e.clientY); });
+      cible.addEventListener('pointerleave', function () { eteindre(svgEl); });
+      cible.addEventListener('click', function () { isoler(mere(code)); });
+    });
+    function brancher(g, lignes, html) {
+      g.addEventListener('pointerenter', function (e) {
+        eclairer(svgEl, lignes(), g);
+        if (e.pointerType === 'mouse') montrerBulle(html(), e.clientX, e.clientY);
+      });
+      g.addEventListener('pointermove', function (e) { if (!bulle.hidden) montrerBulle(bulle.innerHTML, e.clientX, e.clientY); });
+      g.addEventListener('pointerleave', function () { eteindre(svgEl); });
+      g.addEventListener('focus', function () {
+        eclairer(svgEl, lignes(), g);
+        var r = g.getBoundingClientRect();
+        montrerBulle(html(), r.right, r.top + r.height / 2 - 10);
+      });
+      g.addEventListener('blur', function () { eteindre(svgEl); });
+    }
+    svgEl.querySelectorAll('.station[data-id]').forEach(function (g) {
+      var t = byId[g.getAttribute('data-id')]; if (!t) return;
+      var hub = HUB_DE[String(t.id)];
+      brancher(g, function () {
+        var ls = [mere(t.phenomene)];
+        var c = CORRESP[String(t.id)]; if (c && svgEl === svg) c.lignes.forEach(function (x) { if (ls.indexOf(mere(x)) < 0) ls.push(mere(x)); });
+        return ls;
+      }, function () { return texteStation(t); });
+    });
+    svgEl.querySelectorAll('.hub[data-hub]').forEach(function (g) {
+      var h = HUB[g.getAttribute('data-hub')];
+      brancher(g, function () { return h.lignes.map(mere); }, function () { return texteHub(h); });
+    });
+  }
+  installerSurvol(svg);
+  installerSurvol(svgP);
 
   /* ---------- fiche de station ---------- */
   function esc(s) {
@@ -700,7 +821,7 @@
     var h = '<button type="button" class="carte-btn ferme" aria-label="Fermer la fiche">Fermer</button>';
     h += '<div class="meta"><span class="tag">' + esc(t.annee || '—') + '</span>' +
       '<span class="tag">' + esc(NIV[t.niveau_code] ? NIV[t.niveau_code].court : t.niveau) + '</span>' +
-      '<span class="tag" style="border-left:4px solid ' + couleurLigne(t.phenomene) + '">Ligne ' + esc(l.court) + (b ? ' · ' + esc(b.b.label) : '') + '</span></div>';
+      '<span class="tag" style="border-left:4px solid ' + couleurLigne(t.phenomene) + '">Ligne ' + esc(libelleLigne(t.phenomene)) + (b ? ' · ' + esc(b.b.label) : '') + '</span></div>';
     h += '<h2 id="fiche-titre">' + esc(t.nom) + '</h2><p class="aut">' + esc(t.auteurs) + '</p>';
     if (t.resume) h += '<h3>En bref</h3><p>' + esc(t.resume) + '</p>';
     if (t.lecture_critique) h += '<h3>Lecture critique du registre</h3><p>' + esc(t.lecture_critique) + '</p>';
@@ -762,7 +883,7 @@
 
   var legende = document.getElementById('legende');
   var nbParLigne = {};
-  THEORIES.forEach(function (t) { nbParLigne[t.phenomene] = (nbParLigne[t.phenomene] || 0) + 1; });
+  THEORIES.forEach(function (t) { var m = mere(t.phenomene); nbParLigne[m] = (nbParLigne[m] || 0) + 1; });
   function majLegende() {
     legende.innerHTML = '';
     if (mode === 'fawcett') {
@@ -774,6 +895,7 @@
       return;
     }
     LIGNES.forEach(function (l) {
+      if (l.brancheDe) return;
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'lg';
       b.setAttribute('aria-pressed', String(isole === l.code));
@@ -788,7 +910,8 @@
     isole = isole === code ? null : code;
     majLegende(); peindre();
     var note = document.getElementById('note-ligne');
-    note.textContent = isole ? (LIGNE[isole].label + (LIGNE[isole].note ? ' — ' + LIGNE[isole].note : '')) : '';
+    var br = isole ? LIGNES.filter(function (l) { return l.brancheDe === isole; }).map(function (l) { return l.label; }) : [];
+    note.textContent = isole ? (LIGNE[isole].label + (br.length ? ', avec sa branche ' + br.join(', ') : '') + (LIGNE[isole].note ? ' — ' + LIGNE[isole].note : '')) : '';
     if (!isole) return;
     var cible = colonne.querySelector('.nom-ligne[data-ligne="' + isole + '"]');
     if (!cible) return;

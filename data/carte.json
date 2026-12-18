@@ -1,7 +1,7 @@
 {
   "_mode_emploi": [
     "Ce fichier décrit UNIQUEMENT le tracé de la carte : les lignes, les branches, les correspondances, et les liens vidéo ou fiche. Les stations elles-mêmes sont les entrées de data/theories.json : ajouter une théorie au registre l'ajoute à la carte, sans toucher ici.",
-    "lignes : une par phénomène du registre. code = code du phénomène dans data/taxonomies.json. ordre = position verticale sur la carte, de haut en bas. note : phrase affichée quand la ligne est isolée.",
+    "lignes : une par phénomène du registre. code = code du phénomène dans data/taxonomies.json. ordre = position verticale sur la carte, de haut en bas. note : phrase affichée quand la ligne est isolée. brancheDe : fait d'une ligne la branche d'une autre (même couleur, isolée avec elle).",
     "branches : subdivisions d'une ligne là où ses auteurs ne parlent pas du même monde. Les identifiants sont ceux de data/theories.json. Une station non listée reste sur le tronc.",
     "correspondances : stations desservies par plusieurs lignes. Elles sont saisies à la main : le registre n'assigne qu'un phénomène par entrée.",
     "stations : seulement les entrées qui portent une vidéo, une fiche ou une ancre forcée. Tout le reste est calculé. video : URL MP4 ou PeerTube, ou identifiant YouTube. fiche : nom de fichier dans content/fiches/, sans l'extension. Champ vide ou absent = emplacement « à venir ».",
@@ -13,7 +13,16 @@
     { "code": "eth", "ordre": 3, "court": "Éthique", "label": "Éthique du soin", "couleur": "#7A4B9C", "couleurNuit": "#C3A2DC" },
     { "code": "cul", "ordre": 4, "court": "Culture", "label": "Culture et pluralité", "couleur": "#A8541A", "couleurNuit": "#EBA56B" },
     { "code": "rel", "ordre": 5, "court": "Relation", "label": "Relation et rencontre", "couleur": "#1F7A6B", "couleurNuit": "#6FC4B4" },
-    { "code": "per", "ordre": 6, "court": "Personne", "label": "Devenir-personne, devenir parent", "couleur": "#A8457F", "couleurNuit": "#E097C4" },
+    {
+      "code": "per",
+      "ordre": 6,
+      "court": "Personne",
+      "label": "Devenir-personne, devenir parent",
+      "couleur": "#A8457F",
+      "couleurNuit": "#E097C4",
+      "brancheDe": "rel",
+      "note": "Branche de la ligne Relation : la personne advient dans la relation."
+    },
     { "code": "uni", "ordre": 7, "court": "Unitaire", "label": "Être humain unitaire", "couleur": "#4A3F9E", "couleurNuit": "#A49CE4" },
     {
       "code": "bes",
@@ -346,7 +355,7 @@
     "lignes": {
       "epis": { "trace": ["peplau", "rogers", "carper", "chinn", "benner", "fawcett", "meleis", "roy", "cleofas", "bayuo"] },
       "rel": { "trace": ["peplau", [150, 130]] },
-      "uni": { "trace": ["rogers", [420, 300], [590, 300], "eriksson", "watson", [330, 120]] },
+      "uni": { "trace": ["rogers", [420, 300], [590, 300], "eriksson", "watson", [300, 200]] },
       "car": { "trace": ["leininger", "watson", "eriksson", "fry", "benner", "ray", "locsin", [1150, 760]] },
       "cul": { "trace": ["leininger", "chinn", [610, 640], [850, 640], "cleofas", "bayuo"] },
       "eth": { "trace": ["carper", "fry", [780, 360]] },
@@ -355,7 +364,7 @@
       "san": { "trace": ["nightingale", [250, 700], [250, 600], [550, 600], "fawcett", [670, 520], [670, 900]] },
       "tra": { "trace": ["mercer", [900, 120], "mishel", "meleis", [790, 550], [1130, 550], [1130, 700]] },
       "sym": { "trace": ["mishel", "eriksson", [590, 140], [510, 60], [200, 60]] },
-      "per": { "trace": [[700, 60], "mercer", "bayuo"] },
+      "per": { "trace": [[150, 255], [285, 120], "mercer", "bayuo"] },
       "tec": { "trace": [[700, 860], "locsin", "cleofas", "bayuo", [1100, 528]] },
       "org": { "trace": ["ray", [520, 900], [300, 900]] }
     }

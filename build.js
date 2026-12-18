@@ -861,7 +861,7 @@ function merci() {
 /* ---------- carte du réseau ---------- */
 function pageCarte() {
   const json = o => JSON.stringify(o).replace(/</g, '\\u003c');
-  const nbLignes = carteData.lignes.length;
+  const nbLignes = carteData.lignes.filter(l => !l.brancheDe).length;
   const carnet = [
     ['Le plan est une thèse, la chronologie un relevé', "Sur le plan, les grandes correspondances ont été choisies et placées à la main : affirmer qu'une théoricienne relie deux phénomènes est une lecture de son œuvre, discutable comme toute lecture. Les distances n'y signifient rien. La chronologie, elle, ne fait que reporter l'année de chaque théorie : c'est là qu'il faut regarder pour voir le temps."],
     ['Dans la chronologie, la distance est vraie, à quelques années près', "L'abscisse est l'année de publication. Elle est exacte, sauf quand plusieurs stations d'une même voie tombent la même année : elles sont alors écartées de quelques millimètres vers la droite pour rester lisibles. Nightingale (1859) est placée avant une rupture d'échelle."],

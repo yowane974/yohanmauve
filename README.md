@@ -96,7 +96,7 @@ son `id` à la liste `stations` de la branche voulue.
 **Déclarer une correspondance.** Rubrique `correspondances` :
 `{ "station": 123, "lignes": ["car", "cul"], "note": "Ce que la correspondance révèle." }`
 
-**Ajouter une vidéo.** Rubrique `stations` : `"123": { "video": "…" }`.
+**Ajouter une vidéo.** Rubrique `stations` : `"123": { "video": "https://www.youtube.com/watch?v=…" }`.
 Accepte un fichier `.mp4` déposé dans `src/videos/` (déclaré `"/videos/peplau.mp4"`),
 une URL PeerTube, une URL ou un identifiant YouTube. GitHub refuse les fichiers de
 plus de 100 Mo et avertit dès 50 Mo : au-delà de quelques vidéos courtes, préférer PeerTube. Rien n'est chargé avant le clic.
@@ -110,6 +110,15 @@ Champ absent : « Fiche détaillée à venir ».
 `yomauve.re/carte-infirmiere/#peplau`, `#roy`, `#watson`. En cas d'homonymie,
 l'année est ajoutée (`#watson-2018`). Une ancre peut être forcée :
 `"123": { "ancre": "roy-adaptation" }`.
+
+**Survol.** Survoler (ou atteindre au clavier) une station, une correspondance ou
+une voie éclaire les lignes concernées, estompe le reste, fait circuler un flux le
+long des voies éclairées et affiche une bulle. Cliquer une voie isole sa ligne.
+Avec le réglage système « réduire les animations », l'éclairage reste, le
+mouvement disparaît.
+
+**Branche de ligne.** Dans `data/carte.json`, `"brancheDe": "rel"` fait d'une ligne
+la branche d'une autre : même couleur, isolée avec elle, une seule puce de légende.
 
 **Trait plein, trait pointillé.** Un écart de plus de vingt ans entre deux stations
 voisines est dessiné en pointillés (`SEUIL_LACUNE` dans `src/carte.js`). Une ligne
