@@ -1,0 +1,27 @@
+{
+  "_mode_emploi": "Une entrée par publication. Le champ type accepte : article, chapitre, rapport, autre. Le champ statut accepte : publie, accepte, soumis, en-preparation. Les entrées en-preparation ne sont affichées que si afficher_travaux_en_cours vaut true dans build.js. Les communications, posters et conférences sont désormais saisis dans content/interventions.json.",
+  "publications": [
+    {
+      "type": "article",
+      "statut": "publie",
+      "auteurs": "Mauve, Y., Sasseville, M., & Gagnon, M.-P.",
+      "annee": 2026,
+      "titre": "L'intelligence artificielle générative en formation infirmière : enjeux pour la pluralité des savoirs",
+      "support": "Quality Advancement in Nursing Education – Avancées en formation infirmière, 12(4), article 8",
+      "doi": "10.17483/gb0pqm81",
+      "url": "https://qane-afi.casn.ca/index.php/casn/article/view/357",
+      "acces_libre": true
+    },
+    {
+      "type": "article",
+      "statut": "en-preparation",
+      "auteurs": "Yousefi, F., Gagnon, M.-P., Sasseville, M., Dehnavieh, R., Laberge, M., Naffi, N., Mauve, Y., & Naye, F.",
+      "annee": 2026,
+      "titre": "Artificial Intelligence (AI) Integration in Non-Medical Health Professions Education (HPE): Protocol for a Scoping Review",
+      "support": "Revue à préciser",
+      "doi": "",
+      "url": "",
+      "acces_libre": false
+    }
+  ]
+}

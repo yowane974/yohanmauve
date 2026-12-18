@@ -1,0 +1,171 @@
+{
+  "_mode_emploi": "Le fil : ce que je lis et ce que je produis. Une entrée par élément. type : lecture (article, rapport, ouvrage) ou production (vidéo, podcast, communication, publication, carrousel). date au format AAAA-MM-JJ. Le commentaire est le cœur de l'entrée : il dit pourquoi cette lecture compte, pas ce qu'elle contient. Les entrées sont affichées de la plus récente à la plus ancienne ; les dix dernières sur la page d'accueil, toutes sur /fil/.",
+  "entrees": [
+    {
+      "date": "2026-11-30",
+      "type": "production",
+      "titre": "L'intelligence artificielle générative en formation infirmière : enjeux pour la pluralité des savoirs",
+      "source": "Mauve, Y., Sasseville, M., & Gagnon, M.-P. (2026). Quality Advancement in Nursing Education – Avancées en formation infirmière, 12(4), article 8",
+      "url": "https://doi.org/10.17483/gb0pqm81",
+      "commentaire": "Mon premier article publié. Il soutient que l'enjeu de l'IA générative en formation infirmière n'est pas d'abord la fiabilité des réponses mais le déplacement de l'autorité cognitive : quand un système entraîné sur des corpus où dominent la littérature anglophone et le modèle biomédical devient la première source consultée, ce ne sont pas des erreurs isolées qui circulent, c'est une hiérarchie de savoirs qui se reconduit sans être nommée. D'où la question que je garde pour la thèse : la pluralité des savoirs infirmiers — savoirs expérientiels, savoirs situés, savoirs des Suds — survit-elle à sa médiation par des modèles qui ne l'ont pas apprise ? Paru dans un numéro spécial consacré à la relation entre intelligence artificielle et savoirs en formation infirmière. En libre accès, CC BY-NC-ND 4.0.",
+      "tags": [
+        "intelligence artificielle",
+        "formation infirmière",
+        "épistémologie",
+        "publication"
+      ]
+    },
+    {
+      "date": "2026-09-10",
+      "type": "lecture",
+      "titre": "African philosophy and nursing : a potential twain that shall meet ?",
+      "source": "Bayuo, J. (2024). Nursing Philosophy, 25, e12472",
+      "url": "https://doi.org/10.1111/nup.12472",
+      "commentaire": "Le texte d'origine de tout ce que Bayuo a publié depuis. Il y pose que les quatre domaines du métaparadigme changent de sens vus depuis la philosophie africaine : la personne n'est plus l'individu autonome présupposé par les théories infirmières, la santé devient un bien partagé et l'environnement inclut le milieu social et spirituel, y compris les ancêtres. Ce qui me frappe est qu'il y traite lui-même l'objection que j'adressais à sa théorie du devenir-personne communautaire : si la personnéité est conférée par la communauté selon des critères normatifs, ceux qui n'y satisfont pas — personnes handicapées, épileptiques, en souffrance psychique — risquent l'exclusion. Il le nomme, ne le résout pas, et en fait une question ouverte. C'est plus honnête que la plupart des textes qui célèbrent l'Ubuntu.",
+      "tags": [
+        "philosophie africaine",
+        "métaparadigme",
+        "épistémologie"
+      ]
+    },
+    {
+      "date": "2026-09-10",
+      "type": "lecture",
+      "titre": "Communal knowing in nursing : a novel pattern of knowing from the African philosophical lens",
+      "source": "Bayuo, J. (2026). Nursing Philosophy, 27(1), e70063",
+      "url": "https://doi.org/10.1111/nup.70063",
+      "commentaire": "Propose un mode de connaître que les typologies infirmières n'ont pas : le savoir communautaire. Le raisonnement part de l'ontologie africaine — on ne peut pas connaître la personne sans connaître d'abord la communauté — et en tire une épistémologie où le savoir n'est pas une possession mais un processus, porté par les proverbes, les récits, les rituels et les symboles, et transmis sous la conduite des aînés. La guérison n'y est pas un événement biologique isolé mais le rétablissement d'un équilibre collectif. C'est exactement le point que je fais valoir contre Carper et contre Chinn et Kramer : leurs modes de connaître sont eurocentrés et n'accueillent ni les savoirs profanes ni les savoirs traditionnels. Quelqu'un l'a écrit avant moi, depuis un autre Sud, et il faudra désormais que je me situe par rapport à lui.",
+      "tags": [
+        "épistémologie",
+        "modes de connaître",
+        "décolonialité"
+      ]
+    },
+    {
+      "date": "2026-09-10",
+      "type": "lecture",
+      "titre": "Relational ontology in a digital world : integrating African personhood and platformized nursing",
+      "source": "Bayuo, J. (2026). Nursing Philosophy, 27, e70111",
+      "url": "https://doi.org/10.1111/nup.70111",
+      "commentaire": "Deux mouvements que la discipline traite séparément — la plateformisation du travail infirmier et le retour des ontologies relationnelles africaines — sont ici pensés ensemble. L'ontologie communautaire fournit le diagnostic : si la personne est un devenir accompli par la participation à la communauté, alors fragmenter la continuité, disperser les équipes et réduire les patients à des profils de données n'est pas un problème d'organisation mais une atteinte aux conditions par lesquelles quelqu'un devient une personne. Ce qui me retient le plus est ce que ce texte corrige de son propre auteur : là où l'article sur le préjudice relationnel numérique ne pouvait penser que la perte, celui-ci reconnaît que les infrastructures créent aussi des espaces sociotechniques où la relationalité peut être renégociée. Le Digital-Relational Nursing Framework qui en sort est à la fois ontologique, éthique et sociotechnique.",
+      "tags": [
+        "numérique critique",
+        "décolonialité",
+        "ontologie relationnelle"
+      ]
+    },
+    {
+      "date": "2026-09-10",
+      "type": "lecture",
+      "titre": "Theorizing digital-relational harm in nursing",
+      "source": "Bayuo, J. (2026). Nursing Ethics, publication anticipée",
+      "url": "https://doi.org/10.1177/09697330261465859",
+      "commentaire": "Le premier cadre qui nomme ce que le numérique défait dans le soin, plutôt que d'en mesurer les effets. Le préjudice relationnel numérique n'est ni une erreur d'usage ni une souffrance individuelle : il est produit par la conception et la gouvernance des systèmes, quand la plateformisation fragmente la continuité, réduit les personnes à des profils de données et subordonne le jugement relationnel à des métriques. La distinction avec la détresse morale est nette et utile : la détresse morale suppose qu'on sache ce qu'il faudrait faire sans pouvoir le faire, alors qu'ici ce sont les conditions mêmes de l'action éthique qui sont défaites. Reste que la convergence de six traditions philosophiques tient plus de la juxtaposition que de l'intégration, et que le cadre, en partant du préjudice, se prive de penser ce que la médiation numérique pourrait ouvrir.",
+      "tags": [
+        "numérique critique",
+        "éthique du soin",
+        "théorie infirmière"
+      ]
+    },
+    {
+      "date": "2026-09-10",
+      "type": "lecture",
+      "titre": "Theorizing from, about, through, for, with, and towards : six prepositions to guide theoretical reflexivity in nursing",
+      "source": "Cleofas, J. V., & Abesamis, L. E. A. (2026). Advances in Nursing Science, 49(2), 143-154",
+      "url": "https://doi.org/10.1097/ANS.0000000000000625",
+      "commentaire": "Six prépositions comme autant de lieux de réflexivité : d'où et en tant que qui je théorise, ce dont j'affirme l'existence, par quelles traditions épistémiques je passe, pour qui la théorie est faite, avec qui elle est construite, vers quels futurs elle oriente. Ce qui me retient, c'est le refus explicite d'en faire une liste de contrôle ou une méthode : les auteurs parlent d'une écologie de relations réflexives, où chaque lieu reconfigure les autres, et ils l'éprouvent sur leurs propres théories plutôt que sur celles des autres. Le geste est plus exigeant qu'une grille d'évaluation, et plus difficile à instrumentaliser.",
+      "tags": [
+        "théorie infirmière",
+        "réflexivité",
+        "décolonialité"
+      ]
+    },
+    {
+      "date": "2026-08-25",
+      "type": "production",
+      "titre": "Examen doctoral, volet rétrospectif — validé",
+      "source": "Doctorat en sciences infirmières, Université Laval · mention succès",
+      "url": "",
+      "commentaire": "Épreuve écrite puis orale devant un comité, consacrée à la mise en dialogue des cadres théoriques qui soutiennent le projet doctoral. L'exercice oblige à aller au-delà d'un simple exposé de lectures : il faut confronter les auteurs mobilisés, assumer leurs tensions plutôt que les aplanir, et expliciter les zones grises de son propre raisonnement. Première des deux étapes de l'examen doctoral.",
+      "tags": [
+        "doctorat",
+        "jalon"
+      ]
+    },
+    {
+      "date": "2026-09-08",
+      "type": "lecture",
+      "titre": "Hauntology and absent presences in contemporary nursing education",
+      "source": "Esteron, J. (2026). Nurse Education Today, 167, 107228",
+      "url": "https://doi.org/10.1016/j.nedt.2026.107228",
+      "commentaire": "L'hantologie de Derrida appliquée à la formation infirmière : ce qui est marginalisé par les dispositifs — caring, savoirs situés, jugement éthique — ne disparaît pas, il continue d'agir sans avoir de place stable. D'où l'idée que le malaise des étudiants n'est pas un défaut d'application des réformes mais le signe d'une responsabilité éthique non résolue. La formule qui me reste : une action techniquement correcte peut rester éthiquement insuffisante — ce que l'approche par compétences ne peut ni voir ni évaluer. L'article évite le contresens technophobe en passant par Locsin : le numérique n'est pas l'ennemi du caring, il le devient quand il réduit la personne à ce qui se mesure. La lecture de Derrida reste cependant instrumentale, l'hantologie y sert de lentille plus que d'appareil, et rien n'est dit des learning analytics ni de la gouvernementalité algorithmique — c'est précisément là que le prolongement m'intéresse.",
+      "tags": [
+        "hantologie",
+        "pédagogie",
+        "numérique critique"
+      ]
+    },
+    {
+      "date": "2026-09-08",
+      "type": "lecture",
+      "titre": "Epistemic injustice in nursing knowledge production : a three-pillar framework for recognition, redistribution, and representation",
+      "source": "Aqtam, I. (2026). Nursing Philosophy, 27(3), e70101",
+      "url": "https://doi.org/10.1111/nup.70101",
+      "commentaire": "Traduit Fricker et Fraser en dispositif institutionnel : reconnaissance des savoirs racisés, autochtones et du Sud global comme sources autorisées ; redistribution des ressources épistémiques — financements, citations, comités éditoriaux ; représentation effective dans les instances qui décident des programmes et des recrutements. L'article ne s'arrête pas aux contenus enseignés, il interroge les concepts fondateurs du métaparadigme, et pose qu'une ontologie relationnelle comme Ubuntu est incompatible avec la conception individualiste de la personne dont ils héritent. Ce qui m'intéresse le plus est l'outil d'audit en six questions : il rend la justice épistémique vérifiable, au risque assumé de la réduire à un tableau de bord. Sa limite, l'auteur la nomme lui-même : une synthèse sur les savoirs du Sud global construite à partir de bases anglophones occidentales reconduit une part des exclusions qu'elle critique.",
+      "tags": [
+        "injustice épistémique",
+        "décolonialité",
+        "théorie infirmière"
+      ]
+    },
+    {
+      "date": "2026-09-06",
+      "type": "lecture",
+      "titre": "The homogenizing effect of large language models on human expression and thought",
+      "source": "Sourati, Z., S Ziabari, A., & Dehghani, M. (2026). Trends in Cognitive Sciences, 30(9), 805-816",
+      "url": "https://doi.org/10.1016/j.tics.2026.01.003",
+      "commentaire": "Cette synthèse met des mots sur une intuition que je peine encore à formuler autrement que comme une hypothèse : les modèles de langage ne standardisent peut-être pas seulement les formes d'expression, mais aussi les manières de raisonner, en privilégiant et en renforçant les stratégies les plus représentées dans leurs données d'entraînement. L'argument est surtout développé ici à partir de la langue et de la créativité. Sa transposition au jugement clinique doit donc rester prudente, d'autant que les logiques de standardisation du raisonnement en santé précèdent largement l'intelligence artificielle. Mais le mécanisme décrit mérite l'attention : lorsque des individus différents s'appuient sur les mêmes modèles pour penser, formuler ou résoudre un problème, une forme de convergence peut progressivement apparaître. C'est précisément l'un des mécanismes que j'essaie d'interroger à travers la notion d'autorité cognitive automatisée.",
+      "tags": [
+        "IA",
+        "épistémologie",
+        "diversité cognitive"
+      ]
+    },
+    {
+      "date": "2026-09-06",
+      "type": "production",
+      "titre": "Registre des théories infirmières, version 0.1.0",
+      "source": "Registre — 221 cadres théoriques",
+      "url": "/theories/",
+      "commentaire": "Premier état d'un recensement que je n'ai trouvé nulle part en francophonie. L'exercice a rendu visible ce que je cherchais sans le savoir : la discipline n'a produit que deux cadres théoriques sur la technologie, dont un antérieur aux systèmes prédictifs.",
+      "tags": [
+        "théorie infirmière",
+        "épistémologie"
+      ]
+    },
+    {
+      "date": "2026-08-28",
+      "type": "production",
+      "titre": "Articuler les savoirs dans le jugement clinique infirmier en soins intensifs numérisés",
+      "source": "Communication orale, Conférence de l'ALASS, Université de Montréal",
+      "url": "",
+      "commentaire": "Présentation du protocole doctoral. Le point de discussion le plus vif a porté sur la place de la médiation numérique dans le modèle de Tanner — absente de ses quatre phases, alors qu'elle conditionne aujourd'hui le remarquer.",
+      "tags": [
+        "jugement clinique",
+        "protocole"
+      ]
+    },
+    {
+      "date": "2025-11-15",
+      "type": "production",
+      "titre": "De la littératie numérique à la praxis critique : un balado narratif pour développer la pensée critique infirmière",
+      "source": "Poster, 2ᵉ Congrès de pédagogie en santé de l'océan Indien, Saint-Leu",
+      "url": "",
+      "commentaire": "Le format narratif comme dispositif pédagogique plutôt que comme support de diffusion : l'hypothèse est que le récit fait travailler le jugement là où le cours magistral transmet des critères.",
+      "tags": [
+        "pédagogie",
+        "médiation"
+      ]
+    }
+  ]
+}
