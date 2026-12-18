@@ -51,6 +51,13 @@ img{max-width:100%}
 .sitenav nav a:hover{color:var(--prune)}
 .sitenav nav a[aria-current="page"]{color:var(--prune)}
 .sitenav nav a[aria-current="page"]::before{content:"● ";font-size:8px;vertical-align:middle}
+/* téléphone : menu resserré, et non collant pour ne pas manger l'écran */
+@media (max-width:600px){
+  .sitenav{position:static}
+  .sitenav .wrap{padding-top:14px;padding-bottom:14px;gap:10px 24px}
+  .sitenav nav{gap:12px 16px;margin-left:0}
+  .sitenav nav a{letter-spacing:.08em}
+}
 
 /* ---- typographie commune ---- */
 .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--prune);margin:0 0 26px}

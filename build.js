@@ -103,6 +103,7 @@ ${head}
     <a href="${url('/interventions/')}"${current === 'interventions' ? ' aria-current="page"' : ''}>Interventions</a>
     <a href="${url('/reperes/')}"${current === 'reperes' ? ' aria-current="page"' : ''}>Repères</a>
     <a href="${url('/theories/')}"${current === 'theories' ? ' aria-current="page"' : ''}>Registre</a>
+    <a href="${url('/carte-infirmiere/')}"${current === 'carte' ? ' aria-current="page"' : ''}>Carte</a>
     <a href="${url('/socle/')}"${current === 'socle' ? ' aria-current="page"' : ''}>Socle</a>
     <a href="${url('/contribuer/')}"${current === 'contribuer' ? ' aria-current="page"' : ''}>Contribuer</a>
     <a href="${url('/contact/')}"${current === 'contact' ? ' aria-current="page"' : ''}>Contact</a>
