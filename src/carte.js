@@ -23,6 +23,10 @@
   var PHEN = {}; TAX.phenomenes.forEach(function (p) { PHEN[p.code] = p; });
   var LIGNES = CARTE.lignes.slice().sort(function (a, b) { return a.ordre - b.ordre; });
   var LIGNE = {}; LIGNES.forEach(function (l) { LIGNE[l.code] = l; });
+  // zoom de chaque vue ; t = facteur de taille du texte, pour qu'un zoom avant
+  // fasse de la place aux noms au lieu de seulement les grossir
+  var ZOOM = { plan: 1, chrono: 1 };
+  function tTexte(k) { return 1 / Math.pow(k, 0.6); }
   // une ligne peut être déclarée branche d'une autre (brancheDe) : même couleur, isolée avec elle
   function mere(code) { var l = LIGNE[code]; return l && l.brancheDe ? l.brancheDe : code; }
   function libelleLigne(code) { var l = LIGNE[code]; if (!l) return code; return l.brancheDe ? LIGNE[l.brancheDe].court + ' · ' + l.court : l.court; }
@@ -229,6 +233,7 @@
     var bn = document.createElement('button');
     bn.type = 'button'; bn.className = 'nom-ligne' + (l.brancheDe ? ' branche-de' : ''); bn.textContent = (l.brancheDe ? '↳ ' : '') + l.court;
     bn.style.top = (r.haut - 11) + 'px';
+    bn.setAttribute('data-y', r.haut);
     bn.setAttribute('data-ligne', l.code);
     bn.setAttribute('aria-label', 'Isoler la ligne ' + LIGNE[mere(l.code)].label);
     bn.addEventListener('click', function () { isoler(mere(l.code)); });
@@ -318,7 +323,7 @@
       var visibleLigne = !isole || mere(s.t.phenomene) === isole;
       s.g.classList.toggle('cache', !visibleLigne);
       var pm = s.t.niveau_code === 'P' || s.t.niveau_code === 'M';
-      var montrer = visibleLigne && (noms === 'tous' || pm || (isole && mere(s.t.phenomene) === isole));
+      var montrer = visibleLigne && (noms === 'tous' || pm || ZOOM.chrono >= 1.6 || (isole && mere(s.t.phenomene) === isole));
       s.nom.style.display = montrer ? '' : 'none';
     });
     gStations.querySelectorAll('.fantome').forEach(function (f) {
@@ -556,16 +561,18 @@
     // Le libellé se place de part et d'autre de la voie, jamais dessus :
     // au-dessus ou au-dessous d'une voie horizontale, à droite ou à gauche
     // d'une voie verticale, perpendiculairement à une diagonale.
+    var u = tTexte(ZOOM.plan);
     function candidats(x, y, e, tx, ty) {
       var ax = Math.abs(tx), ay = Math.abs(ty);
-      if (ax > 0.9) return [[x, y - e, 'middle'], [x, y + e + 9, 'middle'], [x + e * .7, y - e * .8, 'start'], [x - e * .7, y + e + 6, 'end']];
-      if (ay > 0.9) return [[x + e, y + 4, 'start'], [x - e, y + 4, 'end'], [x + e, y - 6, 'start'], [x - e, y + 12, 'end']];
-      if (tx * ty > 0) return [[x + e * .8, y - e * .6, 'start'], [x - e * .8, y + e + 4, 'end'], [x + e, y + 4, 'start'], [x - e, y + 4, 'end']];
-      return [[x + e * .8, y + e + 4, 'start'], [x - e * .8, y - e * .6, 'end'], [x + e, y + 4, 'start'], [x - e, y + 4, 'end']];
+      e = e * u;
+      if (ax > 0.9) return [[x, y - e, 'middle'], [x, y + e + 9 * u, 'middle'], [x + e * .7, y - e * .8, 'start'], [x - e * .7, y + e + 6 * u, 'end']];
+      if (ay > 0.9) return [[x + e, y + 4 * u, 'start'], [x - e, y + 4 * u, 'end'], [x + e, y - 6 * u, 'start'], [x - e, y + 12 * u, 'end']];
+      if (tx * ty > 0) return [[x + e * .8, y - e * .6, 'start'], [x - e * .8, y + e + 4 * u, 'end'], [x + e, y + 4 * u, 'start'], [x - e, y + 4 * u, 'end']];
+      return [[x + e * .8, y + e + 4 * u, 'start'], [x - e * .8, y - e * .6, 'end'], [x + e, y + 4 * u, 'start'], [x - e, y + 4 * u, 'end']];
     }
     function essayer(nom, x, y, ecart, force, hub, tx, ty) {
       var pos = hub
-        ? [[x, y - 15, 'middle'], [x, y + 25, 'middle'], [x + ecart, y + 4.5, 'start'], [x - ecart, y + 4.5, 'end']]
+        ? [[x, y - 15 * u + (1 - u) * 4, 'middle'], [x, y + 25 * u, 'middle'], [x + ecart, y + 4.5 * u, 'start'], [x - ecart, y + 4.5 * u, 'end']]
         : candidats(x, y, ecart, tx, ty);
       for (var i = 0; i < pos.length; i++) {
         nom.setAttribute('x', pos[i][0]); nom.setAttribute('y', pos[i][1]); nom.setAttribute('text-anchor', pos[i][2]);
@@ -591,7 +598,7 @@
     });
     ordre.forEach(function (s) {
       var pm = s.t.niveau_code === 'P' || s.t.niveau_code === 'M';
-      var visible = !s.g.classList.contains('cache') && (noms === 'tous' || pm || (isole && mere(s.t.phenomene) === isole));
+      var visible = !s.g.classList.contains('cache') && (noms === 'tous' || pm || ZOOM.plan >= 1.6 || (isole && mere(s.t.phenomene) === isole));
       s.nom.style.display = visible ? '' : 'none';
       if (!visible) return;
       if (!essayer(s.nom, s.x, s.y, 10, false, false, s.tx, s.ty)) s.nom.style.display = 'none';
@@ -800,8 +807,9 @@
   }
   function montrerHub(cle) {
     var h = hubsPlan[cle]; if (!h || !cadreP) return;
-    if (h.h.x < cadreP.scrollLeft + 30 || h.h.x > cadreP.scrollLeft + cadreP.clientWidth - 30)
-      cadreP.scrollTo({ left: Math.max(0, h.h.x - cadreP.clientWidth / 2), behavior: reduit() ? 'auto' : 'smooth' });
+    var x = h.h.x * ZOOM.plan;
+    if (x < cadreP.scrollLeft + 30 || x > cadreP.scrollLeft + cadreP.clientWidth - 30)
+      cadreP.scrollTo({ left: Math.max(0, x - cadreP.clientWidth / 2), behavior: reduit() ? 'auto' : 'smooth' });
   }
 
   /* ---------- fiche de station ---------- */
@@ -952,15 +960,118 @@
     if (vue === 'plan') {
       var sp = stationsPlan[id] || (HUB_DE[id] && hubsPlan[HUB_DE[id]] && { x: hubsPlan[HUB_DE[id]].h.x });
       if (!sp || !cadreP) return;
-      if (sp.x < cadreP.scrollLeft + 30 || sp.x > cadreP.scrollLeft + cadreP.clientWidth - 30)
-        cadreP.scrollTo({ left: Math.max(0, sp.x - cadreP.clientWidth / 2), behavior: reduit() ? 'auto' : 'smooth' });
+      var spx = sp.x * ZOOM.plan;
+      if (spx < cadreP.scrollLeft + 30 || spx > cadreP.scrollLeft + cadreP.clientWidth - 30)
+        cadreP.scrollTo({ left: Math.max(0, spx - cadreP.clientWidth / 2), behavior: reduit() ? 'auto' : 'smooth' });
       return;
     }
     var p = POS[id]; if (!p || !cadre) return;
-    var vis = cadre.clientWidth - 110;
-    if (p.x < cadre.scrollLeft + 20 || p.x > cadre.scrollLeft + vis - 20)
-      cadre.scrollTo({ left: Math.max(0, p.x - vis / 2), behavior: reduit() ? 'auto' : 'smooth' });
+    var vis = cadre.clientWidth - 110, px = p.x * ZOOM.chrono;
+    if (px < cadre.scrollLeft + 20 || px > cadre.scrollLeft + vis - 20)
+      cadre.scrollTo({ left: Math.max(0, px - vis / 2), behavior: reduit() ? 'auto' : 'smooth' });
   }
+
+
+  /* =================================================================
+     ZOOM — boutons − / + / Ajuster, pincement du pavé tactile ou
+     Ctrl (⌘) + molette, double-clic sur le fond de carte, touches + et −.
+     Le point visé reste sous le pointeur. En zoom avant, le texte grossit
+     moins que le dessin : la place gagnée sert à nommer davantage de stations.
+     Faire glisser le fond de carte déplace la vue.
+     ================================================================= */
+  var ZMIN = 0.25, ZMAX = 4;
+  var BASE = { plan: PL ? [PL.largeur, PL.hauteur] : [0, 0], chrono: [W, H] };
+  function svgDe(v) { return v === 'plan' ? svgP : svg; }
+  function cadreDe(v) { return v === 'plan' ? cadreP : cadre; }
+  function colonneDe(v) { return v === 'plan' ? 0 : 110; }
+  var relayout = null;
+  function appliquerZoom(v, k, cx, cy) {
+    var sv = svgDe(v), cd = cadreDe(v); if (!sv || !cd) return;
+    k = Math.max(ZMIN, Math.min(ZMAX, k));
+    var k0 = ZOOM[v]; if (Math.abs(k - k0) < 1e-3) return;
+    var rc = cd.getBoundingClientRect(), rs = sv.getBoundingClientRect(), col = colonneDe(v);
+    if (cx == null) { cx = rc.left + col + (rc.width - col) / 2; cy = Math.max(rs.top, 0) + Math.min(rs.bottom, window.innerHeight) / 2 - Math.max(rs.top, 0) / 2; }
+    var px = (cx - rs.left) / k0, py = (cy - rs.top) / k0;
+    ZOOM[v] = k;
+    sv.setAttribute('width', BASE[v][0] * k); sv.setAttribute('height', BASE[v][1] * k);
+    sv.style.setProperty('--t', tTexte(k));
+    if (v === 'chrono') {
+      colonne.style.height = BASE.chrono[1] * k + 'px';
+      colonne.querySelectorAll('.nom-ligne').forEach(function (b) { b.style.top = (+b.getAttribute('data-y') * k - 11) + 'px'; });
+    }
+    // garder le point visé sous le pointeur : défilement horizontal du cadre, vertical de la page
+    cd.scrollLeft = px * k - (cx - rc.left - col);
+    var rs2 = sv.getBoundingClientRect();
+    window.scrollBy({ top: rs2.top + py * k - cy, behavior: 'instant' }); // le site défile en douceur : ici, il faut un saut immédiat
+    afficherZoom();
+    clearTimeout(relayout);
+    relayout = setTimeout(peindre, 140);
+  }
+  function afficherZoom() {
+    var o = document.getElementById('zoom-niveau');
+    if (o) o.textContent = Math.round(ZOOM[vue] * 100) + ' %';
+    document.querySelectorAll('[data-zoom="moins"]').forEach(function (b) { b.disabled = ZOOM[vue] <= ZMIN + 1e-3; });
+    document.querySelectorAll('[data-zoom="plus"]').forEach(function (b) { b.disabled = ZOOM[vue] >= ZMAX - 1e-3; });
+  }
+  function ajuster() {
+    var cd = cadreDe(vue); if (!cd) return;
+    var k = (cd.clientWidth - colonneDe(vue) - 8) / BASE[vue][0];
+    appliquerZoom(vue, k);
+    cd.scrollLeft = 0;
+  }
+  document.querySelectorAll('[data-zoom]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var a = b.getAttribute('data-zoom');
+      if (a === 'plus') appliquerZoom(vue, ZOOM[vue] * 1.25);
+      else if (a === 'moins') appliquerZoom(vue, ZOOM[vue] / 1.25);
+      else ajuster();
+    });
+  });
+  [cadre, cadreP].forEach(function (cd) {
+    if (!cd) return;
+    var v = cd === cadreP ? 'plan' : 'chrono';
+    // pincement du pavé tactile (le navigateur l'envoie comme Ctrl + molette) ou Ctrl/⌘ + molette
+    cd.addEventListener('wheel', function (e) {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      appliquerZoom(v, ZOOM[v] * Math.exp(-e.deltaY * 0.0022), e.clientX, e.clientY);
+    }, { passive: false });
+    // double-clic sur le fond : zoom avant à cet endroit (Maj + double-clic : arrière)
+    cd.addEventListener('dblclick', function (e) {
+      if (e.target.closest('.station, .hub')) return;
+      e.preventDefault();
+      appliquerZoom(v, ZOOM[v] * (e.shiftKey ? 1 / 1.6 : 1.6), e.clientX, e.clientY);
+    });
+    // glisser le fond de carte pour se déplacer
+    var glisse = null;
+    cd.addEventListener('pointerdown', function (e) {
+      if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('.station, .hub, .nom-ligne')) return;
+      glisse = { x: e.clientX, y: e.clientY, sl: cd.scrollLeft, bouge: false };
+    });
+    window.addEventListener('pointermove', function (e) {
+      if (!glisse) return;
+      var dx = e.clientX - glisse.x, dy = e.clientY - glisse.y;
+      if (!glisse.bouge && Math.hypot(dx, dy) < 5) return;
+      if (!glisse.bouge) { glisse.bouge = true; cd.classList.add('glisse'); }
+      cd.scrollLeft = glisse.sl - dx;
+      window.scrollBy({ top: -(e.movementY || 0), behavior: 'instant' });
+      eteindre(svgDe(v));
+    });
+    window.addEventListener('pointerup', function () {
+      if (!glisse) return;
+      if (glisse.bouge) {
+        // le glisser ne doit pas valoir clic (isolement d'une ligne)
+        cd.addEventListener('click', function stop(ev) { ev.stopPropagation(); ev.preventDefault(); }, { capture: true, once: true });
+      }
+      cd.classList.remove('glisse');
+      glisse = null;
+    });
+    // touches + et − quand le focus est dans la carte
+    cd.addEventListener('keydown', function (e) {
+      if (e.key === '+' || e.key === '=') { e.preventDefault(); appliquerZoom(v, ZOOM[v] * 1.25); }
+      else if (e.key === '-' || e.key === '_') { e.preventDefault(); appliquerZoom(v, ZOOM[v] / 1.25); }
+    });
+  });
 
   var vue = 'plan', dejaVu = {};
   function montrerVue(v) {
@@ -970,10 +1081,11 @@
     if (!dejaVu[vue]) {
       dejaVu[vue] = true;
       // sur petit écran, on ouvre chaque vue là où le réseau se densifie
-      if (vue === 'chrono' && cadre && cadre.scrollWidth > cadre.clientWidth + 40) cadre.scrollLeft = xAnnee(1968);
-      if (vue === 'plan' && cadreP && cadreP.scrollWidth > cadreP.clientWidth + 40) cadreP.scrollLeft = 260;
+      if (vue === 'chrono' && cadre && cadre.scrollWidth > cadre.clientWidth + 40) cadre.scrollLeft = xAnnee(1968) * ZOOM.chrono;
+      if (vue === 'plan' && cadreP && cadreP.scrollWidth > cadreP.clientWidth + 40) cadreP.scrollLeft = 260 * ZOOM.plan;
     }
     peindre();
+    afficherZoom();
     if (courant) montrerStation(courant);
     try { localStorage.setItem('carte-vue', vue); } catch (e) {}
   }

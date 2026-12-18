@@ -884,6 +884,12 @@ function pageCarte() {
     <button type="button" class="carte-btn" data-groupe="noms" data-val="essentiels" aria-pressed="true">Essentiels</button>
     <button type="button" class="carte-btn" data-groupe="noms" data-val="tous" aria-pressed="false">Tous</button>
   </div>
+  <div class="carte-grp zoom-grp" role="group" aria-label="Zoom de la carte"><span class="lab">Zoom</span>
+    <button type="button" class="carte-btn zoom-b" data-zoom="moins" aria-label="Dézoomer">−</button>
+    <output id="zoom-niveau" aria-live="polite">100 %</output>
+    <button type="button" class="carte-btn zoom-b" data-zoom="plus" aria-label="Zoomer">+</button>
+    <button type="button" class="carte-btn" data-zoom="ajuster" aria-label="Ajuster la carte à la largeur de l'écran">Ajuster</button>
+  </div>
   <div class="carte-grp"><span class="lab">Thème</span>
     <button type="button" class="carte-btn" data-groupe="theme" data-val="auto" aria-pressed="true">Auto</button>
     <button type="button" class="carte-btn" data-groupe="theme" data-val="clair" aria-pressed="false">Clair</button>
@@ -895,7 +901,7 @@ function pageCarte() {
   <div class="carte-legende" id="legende"></div>
   <p class="compte" id="note-ligne" aria-live="polite"></p>
   <p class="defil" data-vue="chrono" hidden>La chronologie s'ouvre en 1968. Faites-la défiler pour remonter à 1859 ou avancer jusqu'à 2026.</p>
-  <p class="defil" data-vue="plan">Faites défiler le plan dans les deux sens.</p>
+  <p class="defil" data-vue="plan">Faites défiler le plan, ou pincez pour zoomer.</p>
 </div>
 <div class="carte-scene">
   <div class="carte-zone">

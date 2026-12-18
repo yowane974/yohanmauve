@@ -117,6 +117,14 @@ long des voies éclairées et affiche une bulle. Cliquer une voie isole sa ligne
 Avec le réglage système « réduire les animations », l'éclairage reste, le
 mouvement disparaît.
 
+**Zoom.** Boutons − / + / Ajuster dans la barre de réglages ; pincement du pavé
+tactile ou Ctrl (⌘) + molette ; double-clic sur le fond de carte (Maj + double-clic
+pour dézoomer) ; touches + et − quand le focus est sur la carte. Le point visé
+reste sous le pointeur. En zoom avant, le texte grossit moins que le dessin et
+les théories intermédiaires et situationnelles se nomment à partir de 160 %.
+On se déplace en faisant glisser le fond de carte. Sur téléphone, le pincement
+natif du navigateur reste disponible, et « Ajuster » montre tout le réseau.
+
 **Branche de ligne.** Dans `data/carte.json`, `"brancheDe": "rel"` fait d'une ligne
 la branche d'une autre : même couleur, isolée avec elle, une seule puce de légende.
 
