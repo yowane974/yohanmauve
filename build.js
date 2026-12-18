@@ -862,15 +862,6 @@ function merci() {
 function pageCarte() {
   const json = o => JSON.stringify(o).replace(/</g, '\\u003c');
   const nbLignes = carteData.lignes.filter(l => !l.brancheDe).length;
-  const carnet = [
-    ['Le plan est une thèse, la chronologie un relevé', "Sur le plan, les grandes correspondances ont été choisies et placées à la main : affirmer qu'une théoricienne relie deux phénomènes est une lecture de son œuvre, discutable comme toute lecture. Les distances n'y signifient rien. La chronologie, elle, ne fait que reporter l'année de chaque théorie : c'est là qu'il faut regarder pour voir le temps."],
-    ['Dans la chronologie, la distance est vraie, à quelques années près', "L'abscisse est l'année de publication. Elle est exacte, sauf quand plusieurs stations d'une même voie tombent la même année : elles sont alors écartées de quelques millimètres vers la droite pour rester lisibles. Nightingale (1859) est placée avant une rupture d'échelle."],
-    ["L'adjacence n'est pas une filiation", "Deux stations voisines sur une ligne ont théorisé le même phénomène à des dates proches. Rien n'indique qu'elles se lisent, se citent ou s'accordent. Le plan montre une proximité d'objet, pas une généalogie."],
-    ['Un phénomène par entrée', "Le registre n'assigne qu'un phénomène à chaque théorie. La plupart en touchent plusieurs. Les correspondances tracées en pointillés sont des ajouts manuels, signés, discutables — pas un calcul."],
-    ['Les bifurcations sont une lecture', "Scinder une ligne affirme que ses branches ne parlent pas du même monde. C'est une thèse sur la discipline, pas un fait de la base de données. Les branches sont déclarées dans data/carte.json, à la vue de tous, pour pouvoir être contestées."],
-    ['Ce que le cartographe change', "Le même réseau, recoloré par les niveaux de Fawcett, raconte autre chose : des lignes entières sans modèle conceptuel, d'autres qui n'en ont que. Une classification n'est pas un relevé du terrain ; c'est une manière de le découper. Les cartographes Kérouac et Meleis viendront quand leurs affectations auront été établies, pas avant."],
-    ["Ce qui n'est pas sur la carte", "Aucune station réunionnaise, aucune station de l'océan Indien : le registre n'en contient pas. Ce n'est pas un oubli du tracé, c'est l'état du champ tel que la littérature indexée le donne à voir."]
-  ];
   const body = `
 <div class="carte-page">
 <header class="carte-hero"><div class="wrap">
@@ -906,21 +897,14 @@ function pageCarte() {
   <p class="defil" data-vue="chrono" hidden>La chronologie s'ouvre en 1968. Faites-la défiler pour remonter à 1859 ou avancer jusqu'à 2026.</p>
   <p class="defil" data-vue="plan">Faites défiler le plan dans les deux sens.</p>
 </div>
-<div class="wrap" style="padding-left:0;padding-right:0">
-  <div class="carte-cadre" id="cadre-plan" data-vue="plan"><svg id="reseau" xmlns="http://www.w3.org/2000/svg"></svg></div>
-  <div class="carte-cadre" id="cadre-chrono" data-vue="chrono" hidden><div class="carte-rail"><div class="noms-lignes" id="noms-lignes"></div><svg id="plan" xmlns="http://www.w3.org/2000/svg"></svg></div></div>
-</div>
-<div class="wrap">
-  <p class="compte" style="margin-top:10px" data-vue="plan">Pastille blanche : grande correspondance, où plusieurs lignes se croisent · ◆ philosophie · ● modèle conceptuel · • intermédiaire · ■ situationnelle · deux lignes côte à côte : un tronçon partagé</p>
-  <p class="compte" style="margin-top:10px" data-vue="chrono" hidden>◆ philosophie · ● modèle conceptuel · • intermédiaire · ■ situationnelle · ◌ correspondance · pointillés en tête de ligne : aucune origine conceptuelle · pointillés entre deux stations : plus de vingt ans d'écart</p>
-  <section class="carte-fiche" id="fiche" tabindex="-1" hidden aria-live="polite"></section>
-
-  <section class="carnet" aria-labelledby="carnet-titre">
-    <p class="eyebrow-rule">Carnet critique</p>
-    <h2 id="carnet-titre">Ce que le plan <i>ne dit pas</i></h2>
-    <p class="chapeau">Harry Beck a dessiné le métro de Londres en 1933 en renonçant à la géographie pour gagner en lisibilité. Toute carte fait ce marché. Voici celui de celle-ci.</p>
-    ${carnet.map(([q, r]) => `<details><summary>${esc(q)}</summary><p>${esc(r)}</p></details>`).join('')}
-  </section>
+<div class="carte-scene">
+  <div class="carte-zone">
+    <div class="carte-cadre" id="cadre-plan" data-vue="plan"><svg id="reseau" xmlns="http://www.w3.org/2000/svg"></svg></div>
+    <div class="carte-cadre" id="cadre-chrono" data-vue="chrono" hidden><div class="carte-rail"><div class="noms-lignes" id="noms-lignes"></div><svg id="plan" xmlns="http://www.w3.org/2000/svg"></svg></div></div>
+    <p class="compte legende-signes" data-vue="plan">Pastille blanche : grande correspondance, où plusieurs lignes se croisent · ◆ philosophie · ● modèle conceptuel · • intermédiaire · ■ situationnelle · deux lignes côte à côte : un tronçon partagé</p>
+    <p class="compte legende-signes" data-vue="chrono" hidden>◆ philosophie · ● modèle conceptuel · • intermédiaire · ■ situationnelle · ◌ correspondance · pointillés en tête de ligne : aucune origine conceptuelle · pointillés entre deux stations : plus de vingt ans d'écart</p>
+  </div>
+  <aside class="carte-fiche" id="fiche" tabindex="-1" hidden aria-live="polite"></aside>
 </div>
 </div>
 
@@ -935,7 +919,7 @@ const REGISTRE_URL = ${json(url('/theories/'))};
 
   return page({
     title: 'Carte de la discipline infirmière — plan du réseau des théories',
-    description: `Les ${theories.length} théories du registre en plan de réseau : ${nbLignes} lignes-phénomènes, des bifurcations, des correspondances, un sélecteur de classification et un carnet critique.`,
+    description: `Les ${theories.length} théories du registre en plan de réseau : ${nbLignes} lignes-phénomènes, des bifurcations, des correspondances et un sélecteur de classification.`,
     current: 'carte',
     body,
     head: `<link rel="stylesheet" href="${url('/carte.css')}">

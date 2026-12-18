@@ -639,7 +639,7 @@
     var h = HUB[cle]; if (!h) return;
     marquer(null);
     if (hubsPlan[cle]) hubsPlan[cle].g.setAttribute('aria-pressed', 'true');
-    courantHub = cle;
+    courantHub = cle; courant = null;
     var html = '<button type="button" class="carte-btn ferme" aria-label="Fermer la fiche">Fermer</button>';
     html += '<div class="meta"><span class="tag">Correspondance</span>' + h.lignes.map(function (c) {
       return '<span class="tag" style="border-left:4px solid ' + couleurLigne(c) + '">Ligne ' + esc(libelleLigne(c)) + '</span>';
@@ -652,15 +652,11 @@
         ' <span class="lg-mini" style="background:' + couleurLigne(t.phenomene) + '"></span></button></li>';
     }).join('') + '</ul>';
     fiche.innerHTML = html;
-    fiche.hidden = false;
     fiche.setAttribute('aria-labelledby', 'fiche-titre');
     fiche.querySelector('.ferme').addEventListener('click', fermer);
     fiche.querySelectorAll('.lien-station').forEach(function (b) { b.addEventListener('click', function () { ouvrir(b.getAttribute('data-id'), true); }); });
     if (history.replaceState) history.replaceState(null, '', '#correspondance-' + cle);
-    if (defiler) {
-      fiche.scrollIntoView({ behavior: reduit() ? 'auto' : 'smooth', block: 'nearest' });
-      fiche.focus({ preventScroll: true });
-    }
+    afficherFiche(defiler);
   }
   var courantHub = null;
   function marquer(id) {
@@ -776,6 +772,38 @@
   installerSurvol(svg);
   installerSurvol(svgP);
 
+
+  var large = window.matchMedia('(min-width: 901px)');
+  // place la fiche : à droite de la carte sur grand écran, sous la carte sinon
+  function afficherFiche(defiler) {
+    fiche.hidden = false;
+    page.classList.add('fiche-ouverte');
+    // la fiche se cale sous les bandeaux collants (menu du site, réglages de la carte)
+    var haut = 16;
+    document.querySelectorAll('.sitenav, .carte-barre').forEach(function (e) {
+      if (getComputedStyle(e).position === 'sticky') haut += e.getBoundingClientRect().height;
+    });
+    page.style.setProperty('--haut-fiche', haut + 'px');
+    fiche.scrollTop = 0;
+    if (large.matches) {
+      // la carte rétrécit : on ramène l'élément choisi dans la partie visible
+      requestAnimationFrame(function () { if (courant) montrerStation(courant); else if (courantHub) montrerHub(courantHub); });
+      if (defiler) {
+        var r = fiche.getBoundingClientRect();
+        if (r.top > window.innerHeight * .6 || r.bottom < 80) document.querySelector('.carte-scene').scrollIntoView({ behavior: reduit() ? 'auto' : 'smooth', block: 'start' });
+        fiche.focus({ preventScroll: true });
+      }
+    } else if (defiler) {
+      fiche.scrollIntoView({ behavior: reduit() ? 'auto' : 'smooth', block: 'nearest' });
+      fiche.focus({ preventScroll: true });
+    }
+  }
+  function montrerHub(cle) {
+    var h = hubsPlan[cle]; if (!h || !cadreP) return;
+    if (h.h.x < cadreP.scrollLeft + 30 || h.h.x > cadreP.scrollLeft + cadreP.clientWidth - 30)
+      cadreP.scrollTo({ left: Math.max(0, h.h.x - cadreP.clientWidth / 2), behavior: reduit() ? 'auto' : 'smooth' });
+  }
+
   /* ---------- fiche de station ---------- */
   function esc(s) {
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -834,17 +862,12 @@
     h += '<h3>Vidéo</h3>' + blocVideo(x.video);
     h += '<a class="lien" href="' + REGISTRE_URL + '">Voir le registre complet</a>';
     fiche.innerHTML = h;
-    fiche.hidden = false;
     fiche.setAttribute('aria-labelledby', 'fiche-titre');
     fiche.querySelector('.ferme').addEventListener('click', fermer);
     var m = fiche.querySelector('.media'); if (m) m.querySelector('button').addEventListener('click', function () { lancerVideo(m); });
     if (history.replaceState) history.replaceState(null, '', '#' + ANCRE[id]);
     montrerStation(id);
-    if (defiler) {
-      var reduit = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      fiche.scrollIntoView({ behavior: reduit ? 'auto' : 'smooth', block: 'nearest' });
-      fiche.focus({ preventScroll: true });
-    }
+    afficherFiche(defiler);
   }
   function fermer() {
     var retour = null;
@@ -856,6 +879,7 @@
     marquer(null);
     if (retour) retour.focus();
     courant = null; fiche.hidden = true; fiche.innerHTML = '';
+    page.classList.remove('fiche-ouverte');
     if (history.replaceState) history.replaceState(null, '', location.pathname);
   }
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !fiche.hidden) fermer(); });
@@ -964,6 +988,14 @@
     var th = localStorage.getItem('carte-theme');
     if (th === 'clair' || th === 'sombre') { page.setAttribute('data-theme', th); presse('theme', th); }
   } catch (e) {}
+  // la barre de réglages se colle sous le menu du site, pas derrière lui
+  function caler() {
+    var nav = document.querySelector('.sitenav'), barre = document.querySelector('.carte-barre');
+    if (!nav || !barre) return;
+    barre.style.top = getComputedStyle(nav).position === 'sticky' ? nav.getBoundingClientRect().height + 'px' : '';
+  }
+  caler();
+  window.addEventListener('resize', caler);
   majLegende();
   var v0 = 'plan';
   try { if (localStorage.getItem('carte-vue') === 'chrono') v0 = 'chrono'; } catch (e) {}

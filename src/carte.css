@@ -172,14 +172,6 @@
 .carte-fiche{scroll-margin-top:96px}
 @media (max-width:900px){ .carte-fiche{scroll-margin-top:156px} }
 
-/* ---------- carnet critique ---------- */
-.carnet{margin:40px 0 0;border-top:1px solid var(--trait);padding-top:28px}
-.carnet h2{font-family:var(--display);font-size:26px;margin:0 0 6px}
-.carnet details{border-bottom:1px solid var(--trait);padding:14px 0}
-.carnet summary{cursor:pointer;font-weight:600;font-size:16px}
-.carnet summary:focus-visible{outline:3px solid var(--prune-clair);outline-offset:3px}
-.carnet details p{margin:10px 0 0;max-width:72ch;color:var(--texte-2)}
-
 /* ---------- petits écrans ---------- */
 @media (max-width:900px){
   .carte-hero{padding:32px 0 14px}
@@ -263,4 +255,25 @@
   .flux{display:none}
   .voie,.station,.hub,.rond,.nom,.hub-nom,.corresp,.noeud,.noeud-plan,.etiq-branche,.station .pt,.hub .hub-pastille{transition:none}
   .station.survole .pt,.hub.survole .hub-pastille{transform:none}
+}
+
+/* ---------- scène : la carte, et la fiche à sa droite ---------- */
+.carte-scene{max-width:1180px;margin:0 auto}
+.legende-signes{margin:10px 0 0;padding:0 32px}
+@media (min-width:901px){
+  /* fiche ouverte : la scène s'élargit et la fiche se loge à droite de la carte */
+  .carte-page.fiche-ouverte .carte-scene{
+    max-width:1640px;padding:0 20px;
+    display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:20px;align-items:start;
+  }
+  .carte-page.fiche-ouverte .legende-signes{padding:0}
+  .carte-page.fiche-ouverte .carte-fiche{
+    margin-top:0;position:sticky;top:var(--haut-fiche,130px);
+    max-height:calc(100vh - var(--haut-fiche,130px) - 16px);overflow-y:auto;
+    overscroll-behavior:contain;
+  }
+}
+@media (max-width:900px){
+  .carte-fiche{margin:20px 16px 0}
+  .legende-signes{padding:0 16px}
 }
