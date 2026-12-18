@@ -60,6 +60,64 @@ python3 -m http.server -d dist   # prévisualiser sur http://localhost:8000
 `phenomene` : un des quatorze codes de `data/taxonomies.json`.
 `hors_nursology` : `true` si l'entrée ne figure pas dans le répertoire Nursology.net.
 
+## Carte du réseau (`/carte-infirmiere/`)
+
+Le registre présenté en plan de réseau. Une ligne par phénomène, une station par
+théorie, placée à son année. Aucune bibliothèque, aucune requête tierce.
+
+| Fichier | Rôle |
+|---|---|
+| `data/theories.json` | les stations — rien à faire ici pour la carte |
+| `data/carte.json` | le tracé : lignes, couleurs, branches, correspondances, vidéos, fiches |
+| `content/fiches/*.json` | fiches détaillées (`_modele.json` = gabarit) |
+| `src/carte.js`, `src/carte.css` | rendu et interactions |
+| `src/carte-partage.png` | image de partage (Open Graph), 1200 × 630 |
+
+Deux vues du même réseau. **Plan** : les lignes se croisent et fusionnent aux
+grandes correspondances, sans axe du temps. **Chronologie** : chaque station à son
+année, les lignes en parallèle.
+
+**Ajouter une station.** Ajouter la théorie au registre (`data/theories.json`).
+Dans la chronologie, elle apparaît sur la ligne de son phénomène, à son année. Sur
+le plan, elle se place seule entre les deux correspondances qui l'encadrent dans
+le temps. Rien d'autre.
+
+**Ajouter une grande correspondance (Plan).** Rubrique `plan.hubs` :
+`{ "cle": "orem", "label": "Orem", "ids": [57], "lignes": ["bes", "tra"], "x": 300, "y": 640, "note": "…" }`,
+puis insérer `"orem"` dans le `trace` de chaque ligne concernée, à sa place
+chronologique. Une correspondance mal ordonnée est signalée dans la console du
+navigateur, comme un tronçon trop court pour ses stations.
+
+**Lien vers une correspondance.** `yomauve.re/carte-infirmiere/#correspondance-benner`.
+
+**La placer sur une branche.** Dans `data/carte.json`, rubrique `branches`, ajouter
+son `id` à la liste `stations` de la branche voulue.
+
+**Déclarer une correspondance.** Rubrique `correspondances` :
+`{ "station": 123, "lignes": ["car", "cul"], "note": "Ce que la correspondance révèle." }`
+
+**Ajouter une vidéo.** Rubrique `stations` : `"123": { "video": "…" }`.
+Accepte un fichier `.mp4` déposé dans `src/videos/` (déclaré `"/videos/peplau.mp4"`),
+une URL PeerTube, une URL ou un identifiant YouTube. GitHub refuse les fichiers de
+plus de 100 Mo et avertit dès 50 Mo : au-delà de quelques vidéos courtes, préférer PeerTube. Rien n'est chargé avant le clic.
+Champ absent : « Vidéo courte à venir ».
+
+**Ajouter une fiche.** Copier `content/fiches/_modele.json` sous un nouveau nom
+(`roy.json`), le remplir, puis déclarer `"123": { "fiche": "roy" }`.
+Champ absent : « Fiche détaillée à venir ».
+
+**Lier une station depuis une diapositive.** Chaque station a une ancre :
+`yomauve.re/carte-infirmiere/#peplau`, `#roy`, `#watson`. En cas d'homonymie,
+l'année est ajoutée (`#watson-2018`). Une ancre peut être forcée :
+`"123": { "ancre": "roy-adaptation" }`.
+
+**Trait plein, trait pointillé.** Un écart de plus de vingt ans entre deux stations
+voisines est dessiné en pointillés (`SEUIL_LACUNE` dans `src/carte.js`). Une ligne
+sans aucune philosophie ni aucun modèle conceptuel reçoit une amorce pointillée.
+Ces deux règles sont calculées, pas saisies.
+
+Les points à vérifier sont dans `VERIFIER.md`.
+
 ## Versionnage
 
 Le registre est versionné en `MAJEUR.MINEUR.CORRECTIF` dans `site.config.json` :

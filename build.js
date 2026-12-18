@@ -23,6 +23,14 @@ const fil = read('content/fil.json');
 const socleData = read('content/socle.json');
 const reperesData = read('content/reperes.json');
 const reflex = read('content/reflexivite.json');
+const carteData = read('data/carte.json');
+const fichesDir = path.join(ROOT, 'content/fiches');
+const fiches = {};
+if (fs.existsSync(fichesDir)) {
+  for (const f of fs.readdirSync(fichesDir)) {
+    if (f.endsWith('.json') && !f.startsWith('_')) fiches[f.replace(/\.json$/, '')] = read('content/fiches/' + f);
+  }
+}
 const ivData = read('content/interventions.json');
 
 // Espaces insécables de la typographie française : évite les guillemets ou la
@@ -67,7 +75,7 @@ const MENTION_MESURE = GC
   ? '<p class="mesure">Fréquentation mesurée avec GoatCounter : pages vues, provenance, pays. Sans cookie, sans identifiant, sans donnée personnelle conservée.</p>'
   : '';
 
-function page({ title, description, current, body }) {
+function page({ title, description, current, body, head = '' }) {
   return `<!doctype html>
 <html lang="fr">
 <head>
@@ -84,6 +92,7 @@ ${FONTS}
 <link rel="apple-touch-icon" href="${url('/apple-touch-icon.png')}">
 <meta name="theme-color" content="#6E2E5B">
 <link rel="stylesheet" href="${url('/styles.css')}">
+${head}
 </head>
 <body>
 <div class="sitenav"><div class="wrap">
@@ -360,6 +369,7 @@ function registre() {
   <p class="eyebrow">Version ${esc(cfg.registre.version)} · ${esc(cfg.registre.date)}</p>
   <h1>Registre des <i>théories</i></h1>
   <p class="tagline">${theories.length} cadres théoriques de la discipline infirmière, par degré d'abstraction et par phénomène.<em>Critère unique : l'autrice ou l'auteur principal est infirmier·ère.</em></p>
+  <p class="lien-carte"><a href="${url('/carte-infirmiere/')}">Parcourir le registre sous forme de plan de réseau →</a></p>
 </div></header>
 
 <div class="reperes">
@@ -557,7 +567,7 @@ function reperes() {
 ${corps}
 
 <section class="section"><div class="wrap">
-  <p class="cta-centre"><a href="${url('/theories/')}">Consulter le registre →</a></p>
+  <p class="cta-centre"><a href="${url('/theories/')}">Consulter le registre →</a> · <a href="${url('/carte-infirmiere/')}">Voir la carte du réseau →</a></p>
 </div></section>`;
 
   return page({
@@ -847,6 +857,96 @@ function merci() {
   return page({ title: 'Message envoyé', description: 'Confirmation d\'envoi.', current: 'contact', body });
 }
 
+
+/* ---------- carte du réseau ---------- */
+function pageCarte() {
+  const json = o => JSON.stringify(o).replace(/</g, '\\u003c');
+  const nbLignes = carteData.lignes.length;
+  const carnet = [
+    ['Le plan est une thèse, la chronologie un relevé', "Sur le plan, les grandes correspondances ont été choisies et placées à la main : affirmer qu'une théoricienne relie deux phénomènes est une lecture de son œuvre, discutable comme toute lecture. Les distances n'y signifient rien. La chronologie, elle, ne fait que reporter l'année de chaque théorie : c'est là qu'il faut regarder pour voir le temps."],
+    ['Dans la chronologie, la distance est vraie, à quelques années près', "L'abscisse est l'année de publication. Elle est exacte, sauf quand plusieurs stations d'une même voie tombent la même année : elles sont alors écartées de quelques millimètres vers la droite pour rester lisibles. Nightingale (1859) est placée avant une rupture d'échelle."],
+    ["L'adjacence n'est pas une filiation", "Deux stations voisines sur une ligne ont théorisé le même phénomène à des dates proches. Rien n'indique qu'elles se lisent, se citent ou s'accordent. Le plan montre une proximité d'objet, pas une généalogie."],
+    ['Un phénomène par entrée', "Le registre n'assigne qu'un phénomène à chaque théorie. La plupart en touchent plusieurs. Les correspondances tracées en pointillés sont des ajouts manuels, signés, discutables — pas un calcul."],
+    ['Les bifurcations sont une lecture', "Scinder une ligne affirme que ses branches ne parlent pas du même monde. C'est une thèse sur la discipline, pas un fait de la base de données. Les branches sont déclarées dans data/carte.json, à la vue de tous, pour pouvoir être contestées."],
+    ['Ce que le cartographe change', "Le même réseau, recoloré par les niveaux de Fawcett, raconte autre chose : des lignes entières sans modèle conceptuel, d'autres qui n'en ont que. Une classification n'est pas un relevé du terrain ; c'est une manière de le découper. Les cartographes Kérouac et Meleis viendront quand leurs affectations auront été établies, pas avant."],
+    ["Ce qui n'est pas sur la carte", "Aucune station réunionnaise, aucune station de l'océan Indien : le registre n'en contient pas. Ce n'est pas un oubli du tracé, c'est l'état du champ tel que la littérature indexée le donne à voir."]
+  ];
+  const body = `
+<div class="carte-page">
+<header class="carte-hero"><div class="wrap">
+  <p class="eyebrow">Plan du réseau · registre ${esc(cfg.registre.version)}</p>
+  <h1>Carte de la <i>discipline</i></h1>
+  <p class="chapeau">Chaque ligne est un phénomène que la discipline a cherché à théoriser, chaque station une théorie du registre. Là où des lignes se croisent, une théoricienne a pensé plusieurs phénomènes à la fois. Le plan montre ces filiations ; la chronologie montre les strates, les silences et la ligne qui n'a pas d'origine. Cliquez une station pour l'ouvrir, une ligne pour l'isoler.</p>
+  <p class="compte">${nbLignes} lignes · ${theories.length} stations · ${(carteData.plan && carteData.plan.hubs.length) || 0} grandes correspondances</p>
+</div></header>
+
+<div class="carte-barre" role="toolbar" aria-label="Réglages de la carte"><div class="wrap">
+  <div class="carte-grp"><span class="lab">Vue</span>
+    <button type="button" class="carte-btn" data-groupe="vue" data-val="plan" aria-pressed="true">Plan</button>
+    <button type="button" class="carte-btn" data-groupe="vue" data-val="chrono" aria-pressed="false">Chronologie</button>
+  </div>
+  <div class="carte-grp"><span class="lab" id="lab-mode">Cartographe</span>
+    <button type="button" class="carte-btn" data-groupe="mode" data-val="phenomene" aria-pressed="true">Phénomènes</button>
+    <button type="button" class="carte-btn" data-groupe="mode" data-val="fawcett" aria-pressed="false">Fawcett</button>
+  </div>
+  <div class="carte-grp"><span class="lab">Noms</span>
+    <button type="button" class="carte-btn" data-groupe="noms" data-val="essentiels" aria-pressed="true">Essentiels</button>
+    <button type="button" class="carte-btn" data-groupe="noms" data-val="tous" aria-pressed="false">Tous</button>
+  </div>
+  <div class="carte-grp"><span class="lab">Thème</span>
+    <button type="button" class="carte-btn" data-groupe="theme" data-val="auto" aria-pressed="true">Auto</button>
+    <button type="button" class="carte-btn" data-groupe="theme" data-val="clair" aria-pressed="false">Clair</button>
+    <button type="button" class="carte-btn" data-groupe="theme" data-val="sombre" aria-pressed="false">Sombre</button>
+  </div>
+</div></div>
+
+<div class="wrap">
+  <div class="carte-legende" id="legende"></div>
+  <p class="compte" id="note-ligne" aria-live="polite"></p>
+  <p class="defil" data-vue="chrono" hidden>La chronologie s'ouvre en 1968. Faites-la défiler pour remonter à 1859 ou avancer jusqu'à 2026.</p>
+  <p class="defil" data-vue="plan">Faites défiler le plan dans les deux sens.</p>
+</div>
+<div class="wrap" style="padding-left:0;padding-right:0">
+  <div class="carte-cadre" id="cadre-plan" data-vue="plan"><svg id="reseau" xmlns="http://www.w3.org/2000/svg"></svg></div>
+  <div class="carte-cadre" id="cadre-chrono" data-vue="chrono" hidden><div class="carte-rail"><div class="noms-lignes" id="noms-lignes"></div><svg id="plan" xmlns="http://www.w3.org/2000/svg"></svg></div></div>
+</div>
+<div class="wrap">
+  <p class="compte" style="margin-top:10px" data-vue="plan">Pastille blanche : grande correspondance, où plusieurs lignes se croisent · ◆ philosophie · ● modèle conceptuel · • intermédiaire · ■ situationnelle · deux lignes côte à côte : un tronçon partagé</p>
+  <p class="compte" style="margin-top:10px" data-vue="chrono" hidden>◆ philosophie · ● modèle conceptuel · • intermédiaire · ■ situationnelle · ◌ correspondance · pointillés en tête de ligne : aucune origine conceptuelle · pointillés entre deux stations : plus de vingt ans d'écart</p>
+  <section class="carte-fiche" id="fiche" tabindex="-1" hidden aria-live="polite"></section>
+
+  <section class="carnet" aria-labelledby="carnet-titre">
+    <p class="eyebrow-rule">Carnet critique</p>
+    <h2 id="carnet-titre">Ce que le plan <i>ne dit pas</i></h2>
+    <p class="chapeau">Harry Beck a dessiné le métro de Londres en 1933 en renonçant à la géographie pour gagner en lisibilité. Toute carte fait ce marché. Voici celui de celle-ci.</p>
+    ${carnet.map(([q, r]) => `<details><summary>${esc(q)}</summary><p>${esc(r)}</p></details>`).join('')}
+  </section>
+</div>
+</div>
+
+<script>
+const THEORIES = ${json(theories)};
+const TAX = ${json(tax)};
+const CARTE = ${json(carteData)};
+const FICHES = ${json(fiches)};
+const REGISTRE_URL = ${json(url('/theories/'))};
+</script>
+<script src="${url('/carte.js')}"></script>`;
+
+  return page({
+    title: 'Carte de la discipline infirmière — plan du réseau des théories',
+    description: `Les ${theories.length} théories du registre en plan de réseau : ${nbLignes} lignes-phénomènes, des bifurcations, des correspondances, un sélecteur de classification et un carnet critique.`,
+    current: 'carte',
+    body,
+    head: `<link rel="stylesheet" href="${url('/carte.css')}">
+<meta property="og:url" content="https://${esc(cfg.domaine)}/carte-infirmiere/">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:image" content="https://${esc(cfg.domaine)}/carte-partage.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://${esc(cfg.domaine)}/carte-infirmiere/">`
+  });
+}
+
 /* ---------- écriture ---------- */
 function write(rel, content) {
   const full = path.join(DIST, rel);
@@ -863,21 +963,31 @@ write('interventions/index.html', pageInterventions());
 write('theories/index.html', registre());
 write('contribuer/index.html', contribuer());
 write('reperes/index.html', reperes());
+write('carte-infirmiere/index.html', pageCarte());
 write('socle/index.html', socle());
 write('contact/index.html', contact());
 write('contact/merci/index.html', merci());
-for (const ic of ['favicon.svg', 'favicon.ico', 'apple-touch-icon.png']) {
+for (const ic of ['favicon.svg', 'favicon.ico', 'apple-touch-icon.png', 'carte-partage.png']) {
   const src = path.join(ROOT, 'src', ic);
   if (fs.existsSync(src)) { fs.copyFileSync(src, path.join(DIST, ic)); console.log('  ' + ic); }
 }
 write('styles.css', fs.readFileSync(path.join(ROOT, 'src/styles.css'), 'utf8'));
 write('registre.js', fs.readFileSync(path.join(ROOT, 'src/registre.js'), 'utf8'));
+write('carte.js', fs.readFileSync(path.join(ROOT, 'src/carte.js'), 'utf8'));
+write('carte.css', fs.readFileSync(path.join(ROOT, 'src/carte.css'), 'utf8'));
+write('data/carte.json', JSON.stringify(carteData, null, 2));
 write('data/theories.json', JSON.stringify(theories, null, 2));
 write('data/taxonomies.json', JSON.stringify(tax, null, 2));
 if (profil.photo) {
   const src = path.join(ROOT, profil.photo.replace(/^\//, ''));
   if (fs.existsSync(src)) { fs.copyFileSync(src, path.join(DIST, path.basename(src))); console.log('  ' + path.basename(src)); }
   else console.log('  ⚠ photo introuvable : ' + profil.photo);
+}
+// vidéos de la carte : tout fichier de src/videos/ est publié sous /videos/
+const vidSrc = path.join(ROOT, 'src/videos');
+if (fs.existsSync(vidSrc)) {
+  fs.mkdirSync(path.join(DIST, 'videos'), { recursive: true });
+  for (const f of fs.readdirSync(vidSrc)) { fs.copyFileSync(path.join(vidSrc, f), path.join(DIST, 'videos', f)); console.log('  videos/' + f); }
 }
 fs.writeFileSync(path.join(DIST, '.nojekyll'), '');
 // GitHub Pages efface le domaine personnalisé à chaque déploiement s'il n'est pas

@@ -1,0 +1,20 @@
+{
+  "_note": "Exemple de fiche. Contenu à compléter et à vérifier par Yohan Mauve avant toute utilisation en cours. Aucun extrait n'a été saisi : une citation ne se reconstitue pas de mémoire.",
+  "statut": "à compléter — exemple de structure, contenu non validé",
+  "reperes": "Hildegard E. Peplau (1909-1999), infirmière en psychiatrie aux États-Unis. Interpersonal Relations in Nursing paraît en 1952 et est souvent présenté comme la première théorie infirmière formalisée après Nightingale. Le texte installe la relation infirmière-patient comme objet propre de la discipline. [À COMPLÉTER : contexte institutionnel, influence de Sullivan.]",
+  "concepts": [
+    { "terme": "Relation interpersonnelle", "definition": "Processus thérapeutique entre une infirmière et une personne ayant besoin d'aide, orienté vers un but partagé. [À VÉRIFIER : formulation exacte dans le texte de 1952.]" },
+    { "terme": "Phases de la relation", "definition": "Orientation, identification, exploitation, résolution dans la version de 1952. [À VÉRIFIER : réduction ultérieure à trois phases dans les relectures de l'œuvre.]" },
+    { "terme": "Rôles infirmiers", "definition": "Étranger, personne-ressource, enseignant, conseiller, substitut, leader. [À VÉRIFIER : liste et ordre.]" }
+  ],
+  "extrait": {
+    "texte": "",
+    "source": "Peplau, 1952, p. [à compléter]",
+    "commentaire": "[À COMPLÉTER : choisir un passage dans l'édition consultée et le commenter.]"
+  },
+  "lecture_critique": "[À COMPLÉTER.] Pistes : la relation comme lieu du soin et le déplacement qu'elle opère hors du modèle biomédical ; l'héritage de la psychiatrie interpersonnelle et ce qu'il présuppose de l'individu ; ce que devient la relation quand une médiation numérique s'interpose.",
+  "question": "[À COMPLÉTER.] Exemple : une relation peut-elle être thérapeutique sans être interpersonnelle ?",
+  "references": [
+    "Peplau, H. E. (1952). Interpersonal relations in nursing: A conceptual frame of reference for psychodynamic nursing. G. P. Putnam's Sons. [À VÉRIFIER : sous-titre et éditeur selon l'édition.]"
+  ]
+}
